@@ -1,18 +1,37 @@
 import type { Metadata } from "next";
+import { Fraunces, Inter } from "next/font/google";
 import type { ReactNode } from "react";
+import { AppShell } from "@/components/layout/app-shell";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Movie Recommendation App",
-  description: "Personalized movie recommendations with clear reasons and vibe search.",
+  title: "Reel — Personalized Movie Recommendations",
+  description:
+    "Personalized movie recommendations with clear reasons and natural language vibe search.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-neutral-950 text-neutral-100 antialiased">
-        <Providers>{children}</Providers>
+    <html lang="en" className={`${fraunces.variable} ${inter.variable}`} suppressHydrationWarning>
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
+        <Providers>
+          <AppShell>{children}</AppShell>
+        </Providers>
       </body>
     </html>
   );

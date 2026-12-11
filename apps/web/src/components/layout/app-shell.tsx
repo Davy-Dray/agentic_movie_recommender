@@ -1,0 +1,118 @@
+"use client";
+
+import { Bookmark, Compass, Film, Sparkles, User } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { cn } from "@/lib/utils";
+
+const NAV_ITEMS = [
+  { href: "/", label: "Feed", icon: Compass },
+  { href: "/vibe", label: "Vibe", icon: Sparkles },
+  { href: "/watchlist", label: "Watchlist", icon: Bookmark },
+  { href: "/account", label: "Account", icon: User },
+] as const;
+
+export interface AppShellProps {
+  children: ReactNode;
+}
+
+function isRouteActive(pathname: string, href: string): boolean {
+  if (href === "/") {
+    return pathname === "/";
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function AppShell({ children }: AppShellProps) {
+  const pathname = usePathname();
+
+  return (
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-on-accent"
+      >
+        Skip to main content
+      </a>
+
+      {/* Desktop top navigation bar */}
+      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            prefetch={false}
+            className="inline-flex items-center gap-2.5 rounded-lg py-1 text-ink transition-colors hover:text-accent"
+          >
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-on-accent">
+              <Film className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="font-display text-xl font-semibold tracking-tight">Reel</span>
+          </Link>
+
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+            {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+              const active = isRouteActive(pathname, href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  prefetch={false}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "inline-flex min-h-10 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-elevated text-accent"
+                      : "text-ink-secondary hover:bg-elevated hover:text-ink",
+                  )}
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <span>{label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-24 outline-none sm:px-6 md:pb-10 lg:px-8"
+      >
+        {children}
+      </main>
+
+      {/* Mobile sticky bottom tab bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      >
+        <ul className="grid h-16 grid-cols-4">
+          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+            const active = isRouteActive(pathname, href);
+            return (
+              <li key={href} className="flex">
+                <Link
+                  href={href}
+                  prefetch={false}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-11 w-full flex-col items-center justify-center gap-1 text-xs font-medium transition-colors",
+                    active ? "text-accent" : "text-ink-secondary hover:text-ink",
+                  )}
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <span>{label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+  );
+}
