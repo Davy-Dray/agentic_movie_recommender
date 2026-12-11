@@ -15,7 +15,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 2 | Coding standards and tooling | Foundation | done |
 | 3 | Data model | Foundation | done |
 | 4 | Design system and UI foundation | Foundation | done |
-| 5 | User authentication and account management | Slice 1 | in-progress |
+| 5 | User authentication and account management | Slice 1 | done |
 | 6 | Movie catalog sync and local cache | Slice 1 | planned |
 | 7 | Swipe onboarding and personalized feed | Slice 1 | planned |
 | 8 | Letterboxd CSV import | Slice 2 | planned |
@@ -73,7 +73,7 @@ Visual language, responsive mobile and desktop layout primitives, movie card pat
 
 ## Slice 1: Core recommendation loop
 
-### 5. User authentication and account management · in-progress · GA
+### 5. User authentication and account management · done · GA
 spec [0004](../specs/0004-user-auth-account-management/index.md) · code in `apps/api/src/auth/`, `apps/api/src/account/`, `apps/web/src/components/auth/`, `apps/web/src/middleware.ts`
 Real user sign up, sign in, session handling, and account deletion so taste profiles and watchlists stay private and users control their own data.
 **Done when:** a user can sign up, sign in, stay signed in across reloads, sign out, and permanently delete their account and stored data.
@@ -86,7 +86,7 @@ Real user sign up, sign in, session handling, and account deletion so taste prof
 - [x] Verify it: `/check verify user authentication and account management`
 - [x] Test it: `/test user authentication and account management`
 - [x] Review it (fresh model): `/check review user authentication and account management`
-- [ ] Document it: `/document user authentication and account management`
+- [x] Document it: `/document user authentication and account management`
 
 ### 6. Movie catalog sync and local cache · needs a decision
 Fetch live movie metadata, posters, cast, runtime, and regional streaming availability, and cache them locally so browsing stays fast and external API costs stay low.
