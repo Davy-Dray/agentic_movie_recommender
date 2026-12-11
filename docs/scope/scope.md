@@ -15,7 +15,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 2 | Coding standards and tooling | Foundation | done |
 | 3 | Data model | Foundation | done |
 | 4 | Design system and UI foundation | Foundation | done |
-| 5 | User authentication and account management | Slice 1 | planned |
+| 5 | User authentication and account management | Slice 1 | in-progress |
 | 6 | Movie catalog sync and local cache | Slice 1 | planned |
 | 7 | Swipe onboarding and personalized feed | Slice 1 | planned |
 | 8 | Letterboxd CSV import | Slice 2 | planned |
@@ -73,10 +73,20 @@ Visual language, responsive mobile and desktop layout primitives, movie card pat
 
 ## Slice 1: Core recommendation loop
 
-### 5. User authentication and account management · needs a decision · GA
+### 5. User authentication and account management · in-progress · GA
+spec [0004](../specs/0004-user-auth-account-management/index.md) · code in `apps/api/src/auth/`, `apps/api/src/account/`, `apps/web/src/components/auth/`, `apps/web/src/middleware.ts`
 Real user sign up, sign in, session handling, and account deletion so taste profiles and watchlists stay private and users control their own data.
 **Done when:** a user can sign up, sign in, stay signed in across reloads, sign out, and permanently delete their account and stored data.
-- [ ] Design it (spec): `/architect user authentication and account management`
+- [x] Design it (spec): `/architect user authentication and account management`
+- [x] Build it: `/develop user authentication and account management`
+  - [x] Add global `ES256` `SupabaseJwtGuard`, `ThrottlerGuard`, `ActiveUserGuard`, error codes, and security audit logs in `apps/api` (`AC-1`, `AC-2`, `AC-4`)
+  - [x] Implement `/v1/me` REST endpoints and regenerate `packages/api-client` (`AC-3`, `AC-4`)
+  - [x] Implement `SupabaseAdminService` and daily BullMQ `account-purge` worker with Redis tombstone (`AC-4`, `AC-5`)
+  - [x] Harden middleware and redirect checks, configure local `ES256` keys, and build auth, `/account`, and 30 day recovery UI in `apps/web` (`AC-6`, `AC-7`, `AC-8`)
+- [ ] Verify it: `/check verify user authentication and account management`
+- [ ] Test it: `/test user authentication and account management`
+- [ ] Review it (fresh model): `/check review user authentication and account management`
+- [ ] Document it: `/document user authentication and account management`
 
 ### 6. Movie catalog sync and local cache · needs a decision
 Fetch live movie metadata, posters, cast, runtime, and regional streaming availability, and cache them locally so browsing stays fast and external API costs stay low.

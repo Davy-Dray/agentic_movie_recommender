@@ -21,6 +21,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the current authenticated user profile */
+        get: operations["AccountController_getMe"];
+        put?: never;
+        post?: never;
+        /** Schedule account for 30 day soft delete (idempotent) */
+        delete: operations["AccountController_deleteMe"];
+        options?: never;
+        head?: never;
+        /** Update display name and streaming region */
+        patch: operations["AccountController_updateMe"];
+        trace?: never;
+    };
+    "/v1/me/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore a soft deleted account within the 30 day window */
+        post: operations["AccountController_restoreMe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -52,6 +88,8 @@ export interface components {
             statusCode: number;
             /** @example Bad Request */
             error: string;
+            /** @example ACCOUNT_SCHEDULED_FOR_DELETION */
+            code?: string;
             /** @example Validation failed */
             message: string;
             /**
@@ -64,6 +102,46 @@ export interface components {
             path: string;
             /** @example 2026-12-08T18:00:00.000Z */
             timestamp: string;
+        };
+        MeResponseDto: {
+            /** @example 11111111-2222-3333-4444-555555555555 */
+            id: string;
+            /** @example ada@example.com */
+            email: string;
+            /** @example Ada Lovelace */
+            displayName: string | null;
+            /** @example DE */
+            region: string;
+            /** @example null */
+            onboardingCompletedAt: string | null;
+            /** @example null */
+            deletedAt: string | null;
+            /** @example null */
+            purgeAfter: string | null;
+            /** @example 2026-12-11T12:00:00.000Z */
+            createdAt: string;
+        };
+        UpdateMeDto: {
+            /** @example Ada Lovelace */
+            displayName?: string | null;
+            /**
+             * @description Two letter uppercase ISO country code
+             * @example DE
+             */
+            region?: string;
+        };
+        DeleteMeDto: {
+            /**
+             * @description Must equal "DELETE" to confirm account deletion
+             * @example DELETE
+             */
+            confirmation: string;
+        };
+        DeleteMeResponseDto: {
+            /** @example 2026-12-11T12:00:00.000Z */
+            deletedAt: string;
+            /** @example 2027-01-10T12:00:00.000Z */
+            purgeAfter: string;
         };
     };
     responses: never;
@@ -89,6 +167,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_deleteMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteMeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteMeResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_restoreMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
         };

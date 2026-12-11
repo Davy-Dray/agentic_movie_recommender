@@ -7,6 +7,9 @@ export class ErrorResponseDto {
   @ApiProperty({ example: "Bad Request" })
   error: string;
 
+  @ApiPropertyOptional({ example: "ACCOUNT_SCHEDULED_FOR_DELETION" })
+  code?: string;
+
   @ApiProperty({ example: "Validation failed" })
   message: string;
 

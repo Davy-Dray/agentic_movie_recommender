@@ -5,6 +5,24 @@ import { type ReactNode, useState } from "react";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
 
+const NON_RETRYABLE_STATUSES = new Set([400, 401, 403, 404, 409, 422, 429]);
+
+function shouldRetryQuery(failureCount: number, error: unknown): boolean {
+  if (failureCount >= 2) {
+    return false;
+  }
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "statusCode" in error &&
+    typeof (error as { statusCode: unknown }).statusCode === "number" &&
+    NON_RETRYABLE_STATUSES.has((error as { statusCode: number }).statusCode)
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
     () =>
@@ -12,6 +30,10 @@ export function Providers({ children }: { children: ReactNode }) {
         defaultOptions: {
           queries: {
             staleTime: 60_000,
+            retry: shouldRetryQuery,
+          },
+          mutations: {
+            retry: false,
           },
         },
       }),

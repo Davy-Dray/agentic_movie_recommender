@@ -4,6 +4,8 @@ import { resolve } from "node:path";
 import { Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { AccountController } from "./account/account.controller";
+import { AccountService } from "./account/account.service";
 import { configureApp } from "./app.config";
 import { ErrorResponseDto } from "./common/dto/error-response.dto";
 import { HealthController } from "./health/health.controller";
@@ -15,10 +17,14 @@ import { HealthService } from "./health/health.service";
  * so `pnpm openapi:generate` runs cleanly in CI.
  */
 @Module({
-  controllers: [HealthController],
+  controllers: [HealthController, AccountController],
   providers: [
     {
       provide: HealthService,
+      useValue: {},
+    },
+    {
+      provide: AccountService,
       useValue: {},
     },
   ],

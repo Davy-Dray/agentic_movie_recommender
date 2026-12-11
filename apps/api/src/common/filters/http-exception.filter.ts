@@ -17,6 +17,7 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
     let error = "Internal Server Error";
+    let code: string | undefined;
     let message = "An unexpected error occurred";
     let details: string[] | undefined;
 
@@ -30,6 +31,9 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
       } else if (typeof body === "object" && body !== null) {
         const record = body as Record<string, unknown>;
         error = typeof record.error === "string" ? record.error : exception.name;
+        if (typeof record.code === "string") {
+          code = record.code;
+        }
 
         if (Array.isArray(record.message)) {
           message = "Validation failed";
@@ -43,6 +47,7 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
     const payload: ErrorResponseDto = {
       statusCode,
       error,
+      ...(code ? { code } : {}),
       message,
       ...(details ? { details } : {}),
       path: request.url,

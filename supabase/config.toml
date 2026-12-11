@@ -46,13 +46,14 @@ enable_signup = true
 enable_anonymous_sign_ins = false
 
 # Asymmetric ES256 JWT signing keys (verify against JWKS in apps/api)
-# Generate local signing keys with: supabase gen signing-key --algorithm ES256
-# signing_keys_path = "./signing_keys.json"
+# Generate local signing keys with: supabase gen signing-key --algorithm ES256 > supabase/signing_keys.json
+signing_keys_path = "./signing_keys.json"
 
 [auth.email]
 enabled = true
 double_confirm_changes = true
-enable_confirmations = true
+enable_confirmations = false
+minimum_password_length = 8
 
 # Production uses Resend EU custom SMTP; local uses local_smtp
 # [auth.email.smtp]

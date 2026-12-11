@@ -4,7 +4,11 @@ import { Bookmark, Compass, Film, Sparkles, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { AccountScheduledForDeletion } from "@/components/auth/account-scheduled-deletion";
+import { EmailVerificationBanner } from "@/components/auth/email-verification-banner";
+import { useMeQuery, useSupabaseUser } from "@/components/auth/use-auth-session";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -12,6 +16,16 @@ const NAV_ITEMS = [
   { href: "/vibe", label: "Vibe", icon: Sparkles },
   { href: "/watchlist", label: "Watchlist", icon: Bookmark },
   { href: "/account", label: "Account", icon: User },
+] as const;
+
+const RECOVERY_EXEMPT_PREFIXES = [
+  "/sign-in",
+  "/sign-up",
+  "/forgot-password",
+  "/reset-password",
+  "/movies",
+  "/vibes",
+  "/share",
 ] as const;
 
 export interface AppShellProps {
@@ -25,8 +39,21 @@ function isRouteActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function isRecoveryExempt(pathname: string): boolean {
+  return RECOVERY_EXEMPT_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
+  const { user, loading: authLoading, signOutLocal } = useSupabaseUser();
+  const meQuery = useMeQuery(Boolean(user) && !isRecoveryExempt(pathname));
+
+  const isSoftDeleted =
+    Boolean(user) && !isRecoveryExempt(pathname) && Boolean(meQuery.data?.deletedAt);
+  const showVerificationBanner =
+    Boolean(user) && !isSoftDeleted && !user?.email_confirmed_at && Boolean(user?.email);
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
@@ -37,7 +64,7 @@ export function AppShell({ children }: AppShellProps) {
         Skip to main content
       </a>
 
-      {/* Desktop top navigation bar */}
+      {/* Desktop top navigation bar + compact mobile top bar */}
       <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
@@ -74,16 +101,36 @@ export function AppShell({ children }: AppShellProps) {
             })}
           </nav>
 
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            {!authLoading && !user ? (
+              <Button asChild size="sm" variant="outline">
+                <Link href="/sign-in" prefetch={false}>
+                  Sign in
+                </Link>
+              </Button>
+            ) : null}
+            <ThemeToggle />
+          </div>
         </div>
       </header>
+
+      {showVerificationBanner && user?.email ? (
+        <EmailVerificationBanner userId={user.id} email={user.email} />
+      ) : null}
 
       <main
         id="main-content"
         tabIndex={-1}
         className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-24 outline-none sm:px-6 md:pb-10 lg:px-8"
       >
-        {children}
+        {isSoftDeleted ? (
+          <AccountScheduledForDeletion
+            purgeAfter={meQuery.data?.purgeAfter ?? null}
+            onSignOut={signOutLocal}
+          />
+        ) : (
+          children
+        )}
       </main>
 
       {/* Mobile sticky bottom tab bar */}
