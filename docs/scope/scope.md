@@ -13,7 +13,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 |---|---------|-------|--------|
 | 1 | Stack and architecture | Foundation | done |
 | 2 | Coding standards and tooling | Foundation | done |
-| 3 | Data model | Foundation | in-progress |
+| 3 | Data model | Foundation | done |
 | 4 | Design system and UI foundation | Foundation | planned |
 | 5 | User authentication and account management | Slice 1 | planned |
 | 6 | Movie catalog sync and local cache | Slice 1 | planned |
@@ -45,7 +45,7 @@ Capture project conventions and tooling choices into root `AGENTS.md` from the r
 - [x] Install the tooling: `/develop tooling`
 - [x] Check it runs clean: `/test`
 
-### 3. Data model · in-progress
+### 3. Data model · done
 spec [0002](../specs/0002-data-model/index.md) · code in `packages/db/`, `.github/workflows/ci.yml`
 Core entities and relationships every slice builds on: users, cached movies with streaming availability, user taste signals (imported ratings, swipes, watchlist, watched, dismissed), personalized recommendations with cached reasons, and shareable links.
 **Done when:** entities, keys, and constraints support onboarding, feed generation, vibe search, watchlist tracking, and public sharing without a breaking migration.
@@ -55,8 +55,8 @@ Core entities and relationships every slice builds on: users, cached movies with
   - [x] Generate custom `pgvector` extension and schema migrations and apply locally (`AC-1`, `AC-5`)
   - [x] Add automated RLS and FK index check script plus Postgres CI verification job (`AC-2`, `AC-3`)
   - [x] Export typed package surface and verify ESM/CJS build, constraints, and soft delete cascade (`AC-4`, `AC-6`, `AC-7`)
-- [ ] Verify it: `/check verify data model`
-- [ ] Test it: `/test data model`
+- [x] Verify it: `/check verify data model`
+- [x] Test it: `/test data model`
 
 ### 4. Design system and UI foundation · needs a decision
 Visual language, responsive mobile and desktop layout primitives, movie card patterns, and accessibility baseline so every screen feels cohesive and easy to use.
