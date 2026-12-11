@@ -54,6 +54,7 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-<feature>/index.md`.
 - Use named exports only, except where Next.js requires default exports (pages, layouts, configs).
 - Document public APIs with OpenAPI DTOs (`@nestjs/swagger`) and clear types on exported package functions.
 - Meet WCAG AA accessibility on UI (color contrast, keyboard navigation, and ARIA labels).
+- Design system: build all UI to `design.md` (Warm Cinema Editorial art direction and WCAG AA baseline); token values live in `apps/web/src/app/globals.css`.
 - Keep data access strict: `apps/web` uses Supabase only for auth cookies; every `public` table enables RLS with no PostgREST policies; `SUPABASE_SERVICE_ROLE_KEY` lives only in `apps/api`.
 
 ## Agent skills

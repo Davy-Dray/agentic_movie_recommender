@@ -8,7 +8,12 @@ Next.js 15 App Router web frontend deployed to Vercel (`fra1`). Handles public S
 
 | File | Owns |
 |---|---|
-| `next.config.ts` | Next.js config (`images: { unoptimized: true }` for TMDB CDN paths) |
+| `next.config.ts` | Next.js config (`images: { unoptimized: true }`, dev `distDir: ".next-dev"` isolated from production `.next`) |
+| `src/app/globals.css` | Warm Cinema Editorial dark/light semantic tokens, `@custom-variant dark`, `tw-animate-css`, and shadcn variable aliases |
+| `src/components/ui/` | Accessible shadcn/ui Radix primitives (`Button`, `Input`, `Badge`, `Skeleton`, `Tabs`, `Dialog`, `Sheet`, `Toaster`) |
+| `src/components/layout/app-shell.tsx` | Responsive `AppShell` (skip link, desktop top navbar, mobile top bar with `ThemeToggle`, sticky mobile bottom tab bar) |
+| `src/components/movie/` | `PosterImage` (Next.js `<Image unoptimized fill />` + typographic fallback) and `MovieCard` / `MovieCardSkeleton` |
+| `src/components/feedback/` | `EmptyState` and `ErrorState` (`role="alert"`) |
 | `src/middleware.ts` | Refreshes Supabase SSR auth cookies via `supabase.auth.getUser()` |
 | `src/app/auth/callback/route.ts` | OAuth code exchange (`exchangeCodeForSession`) with validated `next` redirect |
 | `src/app/auth/confirm/route.ts` | Email OTP verification (`verifyOtp`) with validated `next` redirect |
@@ -26,6 +31,7 @@ pnpm --filter @movie-app/web typecheck
 ## Conventions
 
 - Inherits root `AGENTS.md` rules (Clean Architecture boundaries, folder by feature, named exports except where Next.js requires default exports, WCAG AA accessibility).
+- Build all UI to root `design.md` using semantic Tailwind v4 tokens from `src/app/globals.css` (no hardcoded hex values); support both dark (default) and light modes via `next-themes` class strategy.
 - Use `@supabase/ssr` only for auth sessions and cookies; never query application tables directly from the web app.
 - Use `createPublicClient()` for cached public SEO pages and `createAuthedClient()` with TanStack Query for signed in flows.
 - Never place `SUPABASE_SERVICE_ROLE_KEY` or other server secrets in `apps/web`.
@@ -34,6 +40,8 @@ pnpm --filter @movie-app/web typecheck
 
 - `vercel.json` pins serverless functions to `fra1` (Frankfurt) next to Supabase Postgres.
 - Vercel builds `apps/web` from the committed `packages/api-client/src/schema.d.ts` without running `api#openapi`.
+- Dev output lives in `.next-dev` (`next.config.ts`) so running `pnpm build` never clobbers a running `next dev` server.
+- `/design-system` is a dev only showcase that calls `notFound()` whenever `NODE_ENV === "production"`.
 
 ## Agent skills
 
@@ -44,5 +52,6 @@ pnpm --filter @movie-app/web typecheck
 ## Related specs
 
 - [0001. Stack and architecture](../../docs/specs/0001-stack-architecture/index.md)
+- [0003. Establish Warm Cinema Editorial design system and UI foundation](../../docs/specs/0003-design-system-ui-foundation/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._
