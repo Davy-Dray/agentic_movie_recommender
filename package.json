@@ -1,0 +1,34 @@
+{
+  "name": "movie-app",
+  "private": true,
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "prepare": "husky",
+    "openapi:generate": "pnpm --filter @movie-app/api openapi && pnpm --filter @movie-app/api-client generate",
+    "openapi:check": "pnpm openapi:generate && git diff --exit-code apps/api/openapi.json packages/api-client/src/schema.d.ts",
+    "db:generate": "pnpm --filter @movie-app/db generate",
+    "db:migrate": "pnpm --filter @movie-app/db migrate"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,yaml,yml}": [
+      "biome check --write --no-errors-on-unmatched"
+    ]
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "turbo": "^2.5.4",
+    "typescript": "^5.8.3"
+  }
+}

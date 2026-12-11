@@ -1,0 +1,54 @@
+import {
+  type ArgumentsHost,
+  Catch,
+  type ExceptionFilter,
+  HttpException,
+  HttpStatus,
+} from "@nestjs/common";
+import type { Request, Response } from "express";
+import type { ErrorResponseDto } from "../dto/error-response.dto";
+
+@Catch()
+export class GlobalHttpExceptionFilter implements ExceptionFilter {
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const ctx = host.switchToHttp();
+    const response = ctx.getResponse<Response>();
+    const request = ctx.getRequest<Request>();
+
+    let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
+    let error = "Internal Server Error";
+    let message = "An unexpected error occurred";
+    let details: string[] | undefined;
+
+    if (exception instanceof HttpException) {
+      statusCode = exception.getStatus();
+      const body = exception.getResponse();
+
+      if (typeof body === "string") {
+        message = body;
+        error = exception.name;
+      } else if (typeof body === "object" && body !== null) {
+        const record = body as Record<string, unknown>;
+        error = typeof record.error === "string" ? record.error : exception.name;
+
+        if (Array.isArray(record.message)) {
+          message = "Validation failed";
+          details = record.message.map(String);
+        } else if (typeof record.message === "string") {
+          message = record.message;
+        }
+      }
+    }
+
+    const payload: ErrorResponseDto = {
+      statusCode,
+      error,
+      message,
+      ...(details ? { details } : {}),
+      path: request.url,
+      timestamp: new Date().toISOString(),
+    };
+
+    response.status(statusCode).json(payload);
+  }
+}

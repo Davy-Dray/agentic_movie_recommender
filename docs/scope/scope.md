@@ -1,0 +1,158 @@
+# Scope: Movie Recommendation App
+
+A public consumer web app for movie fans on mobile and desktop browsers. You sign in, seed your taste by swiping through films or importing a Letterboxd CSV file, and get a personalized recommendation feed with clear reasons, a watchlist, and natural language vibe search.
+
+**Build approach:** Tracer Bullet (vertical slices, where each feature is built end to end through every layer and works for real).
+**Workflow:** Beta (`/check verify`, then `/test` after `/develop`). The project default level of rigor. `/architect` is the recommended first stop for a feature with a real decision, and you can skip it whenever you already know how you want to build. Any feature can carry its own tag (such as `· GA`) to run more or less process.
+
+_These are recommendations to keep your build orderly, not requirements. Skip anything that does not fit: if you already know how to build a feature, run `/develop` and skip `/architect`. You decide when a feature is `done`._
+
+## At a glance
+
+| # | Feature | Phase | Status |
+|---|---------|-------|--------|
+| 1 | Stack and architecture | Foundation | done |
+| 2 | Coding standards and tooling | Foundation | done |
+| 3 | Data model | Foundation | in-progress |
+| 4 | Design system and UI foundation | Foundation | planned |
+| 5 | User authentication and account management | Slice 1 | planned |
+| 6 | Movie catalog sync and local cache | Slice 1 | planned |
+| 7 | Swipe onboarding and personalized feed | Slice 1 | planned |
+| 8 | Letterboxd CSV import | Slice 2 | planned |
+| 9 | Watchlist, watched, and dismiss actions | Slice 3 | planned |
+| 10 | Movie detail page | Slice 4 | planned |
+| 11 | Vibe search | Slice 5 | planned |
+| 12 | Shareable vibe and watchlist links | Slice 6 | planned |
+| 13 | Public SEO movie and curated vibe pages | Slice 6 | planned |
+| 14 | Product analytics, error monitoring, and legal pages | Slice 7 | planned |
+
+## Foundations
+
+### 1. Stack and architecture · done
+spec [0001](../specs/0001-stack-architecture/index.md) · code in `apps/`, `packages/`
+Decide the technical stack (web app framework, database, authentication approach, external movie catalog source, AI approach for reasons and vibe search, and hosting) and scaffold a minimal runnable project so every slice builds on real structure.
+**Done when:** the stack decision is recorded in a spec, and the empty scaffold boots locally and passes build.
+- [x] Decide the stack (spec): `/architect stack and architecture`
+- [x] Scaffold from the decision: `/develop stack and architecture`
+- [x] Verify it: `/check verify stack and architecture`
+- [x] Test it: `/test stack and architecture` (skipped by user after manual verification)
+
+### 2. Coding standards and tooling · done
+code in `biome.json`, `.husky/pre-commit`, `.github/workflows/ci.yml`
+Capture project conventions and tooling choices into root `AGENTS.md` from the real scaffolded project, then install lint, format, type checking, and pre commit enforcement.
+**Done when:** root `AGENTS.md` reflects the real stack, and lint, format, type checking, and pre commit hooks run clean.
+- [x] Capture conventions and tooling choices: `/audit`
+- [x] Install the tooling: `/develop tooling`
+- [x] Check it runs clean: `/test`
+
+### 3. Data model · in-progress
+spec [0002](../specs/0002-data-model/index.md)
+Core entities and relationships every slice builds on: users, cached movies with streaming availability, user taste signals (imported ratings, swipes, watchlist, watched, dismissed), personalized recommendations with cached reasons, and shareable links.
+**Done when:** entities, keys, and constraints support onboarding, feed generation, vibe search, watchlist tracking, and public sharing without a breaking migration.
+- [x] Design it (spec): `/architect data model`
+- [ ] Build it: `/develop data model`
+  - [ ] Define all 15 Drizzle tables, enums, types, constraints, and FK indexes in `packages/db` (`AC-1`, `AC-2`, `AC-3`, `AC-4`, `AC-5`)
+  - [ ] Generate custom `pgvector` extension and schema migrations and apply locally (`AC-1`, `AC-5`)
+  - [ ] Add automated RLS and FK index check script plus Postgres CI verification job (`AC-2`, `AC-3`)
+  - [ ] Export typed package surface and verify ESM/CJS build, constraints, and soft delete cascade (`AC-4`, `AC-6`, `AC-7`)
+- [ ] Verify it: `/check verify data model`
+- [ ] Test it: `/test data model`
+
+### 4. Design system and UI foundation · needs a decision
+Visual language, responsive mobile and desktop layout primitives, movie card patterns, and accessibility baseline so every screen feels cohesive and easy to use.
+**Done when:** `design.md` defines type, color, spacing, and core components, and base components meet WCAG AA contrast, keyboard navigation, and screen reader label standards.
+- [ ] Design it (spec): `/architect design system and UI foundation`
+
+## Slice 1: Core recommendation loop
+
+### 5. User authentication and account management · needs a decision · GA
+Real user sign up, sign in, session handling, and account deletion so taste profiles and watchlists stay private and users control their own data.
+**Done when:** a user can sign up, sign in, stay signed in across reloads, sign out, and permanently delete their account and stored data.
+- [ ] Design it (spec): `/architect user authentication and account management`
+
+### 6. Movie catalog sync and local cache · needs a decision
+Fetch live movie metadata, posters, cast, runtime, and regional streaming availability, and cache them locally so browsing stays fast and external API costs stay low.
+**Done when:** movies can be fetched and refreshed on demand, cached entries serve feed and detail views without redundant external calls, and missing metadata falls back gracefully.
+- [ ] Design it (spec): `/architect movie catalog sync and local cache`
+
+### 7. Swipe onboarding and personalized feed · needs a decision
+The first working end to end thread of the product: a signed in user swipes through a starter deck of real movies to seed their taste, then sees a personalized recommendation feed where every pick explains why it fits them.
+**Done when:** a new user can complete swipe onboarding on mobile or desktop, taste signals persist in the database, and the feed renders real recommended movies with clear reasons, plus empty and error states.
+- [ ] Design it (spec): `/architect swipe onboarding and personalized feed`
+
+## Slice 2: Letterboxd import
+
+### 8. Letterboxd CSV import · needs a decision
+Let users upload their Letterboxd ratings CSV file during onboarding or later, match films against the movie catalog, and refresh their personalized feed from their full watch history.
+**Done when:** uploading a valid Letterboxd CSV imports ratings into the user's taste profile, reports matched and unmatched rows clearly, rejects malformed files safely, and updates feed recommendations.
+- [ ] Design it (spec): `/architect letterboxd csv import`
+
+## Slice 3: Watchlist and feedback actions
+
+### 9. Watchlist, watched, and dismiss actions
+Let signed in users save recommended movies to a personal watchlist, mark films as already watched, or dismiss picks as not interested so future recommendations get sharper.
+**Done when:** watchlist, watched, and not interested actions persist immediately from feed cards, a dedicated watchlist view lists saved films, and watched or dismissed movies stop appearing in the recommendation feed.
+- [ ] Build it: `/develop watchlist, watched, and dismiss actions`
+
+## Slice 4: Movie detail view
+
+### 10. Movie detail page
+Give users enough context on any movie to decide whether to watch it tonight: synopsis, cast, runtime, release year, streaming availability, and quick watchlist or watched controls.
+**Done when:** clicking any movie card opens its detail view with cached metadata and streaming info, supports keyboard navigation, and lets signed in users update watchlist or watched status in place.
+- [ ] Build it: `/develop movie detail page`
+
+## Slice 5: Vibe search
+
+### 11. Vibe search · needs a decision
+Natural language search where users describe a mood, setting, or feeling and get ranked movie recommendations with tailored reasons, designed to keep AI usage costs predictable.
+**Done when:** submitting a vibe query returns relevant movies with specific reasons tied to the prompt, handles empty or rate limited states cleanly, and keeps per query AI cost bounded.
+- [ ] Design it (spec): `/architect vibe search`
+
+## Slice 6: Sharing and public discovery
+
+### 12. Shareable vibe and watchlist links
+Generate read only public links for a vibe search result or a personal watchlist so users can share picks with friends without requiring recipients to sign in.
+**Done when:** a signed in user can create and revoke a public share link for their watchlist or a vibe result, visitors can view the shared list cleanly without signing in, and social preview cards render properly.
+- [ ] Build it: `/develop shareable vibe and watchlist links`
+
+### 13. Public SEO movie and curated vibe pages · needs a decision
+Public landing page, search indexable movie pages, and curated vibe collection pages so new movie fans discover the app through web search before signing in.
+**Done when:** public landing, movie, and curated vibe pages render fast with SEO metadata, structured data, sitemap, social cards, and clear sign in prompts to personalize recommendations.
+- [ ] Design it (spec): `/architect public seo movie and curated vibe pages`
+
+## Slice 7: Launch readiness
+
+### 14. Product analytics, error monitoring, and legal pages · needs a decision
+Measure core health metrics (onboarding completion, watchlist saves, vibe searches, and runtime failures) and publish the privacy policy, terms of use, and cookie notice required for a public launch.
+**Done when:** key product events and errors are recorded without leaking private user data, legal pages are linked from the footer and sign up flow, and cookie notice preferences are respected.
+- [ ] Design it (spec): `/architect product analytics, error monitoring, and legal pages`
+
+## Deferred
+Out of scope for the current build pass, kept here so the plan stays honest.
+- **Taste profile and reimport dashboard**: view rating breakdowns, top genres, and manage Letterboxd reimports · needs a decision
+- **Email digests and alerts**: weekly personalized movie picks and streaming availability alerts · needs a decision
+- **Monetization and billing**: paid subscription tier or streaming referral links · needs a decision · GA
+- **Multi language support**: localized interface and regional catalog copy · needs a decision
+
+## Legend
+
+**The decision box.** Every feature that needs a decision carries one box whose label ends with `(spec)`. Its wording varies (`Design it (spec)` normally, `Decide the stack (spec)` on Stack and architecture), so skills locate it by that `(spec)` suffix. Every other box is an execution box, and `/architect` never ticks one.
+
+**Feature lifecycle:** the scope updates as a feature moves; each row shows what appears and who sets it:
+
+| State | Set by | The feature shows |
+|---|---|---|
+| `planned` · needs a decision | `/scope` | one box: `Design it (spec): /architect <feature>` |
+| `in-progress` (designed) | **`/architect` at spec capture** | `Design it` ticked; spec linked; `Build it: /develop <feature>` with **2 to 5 milestones**; the tier's closing boxes (`Verify it` Alpha+, `Test it` Beta+, `Review it` + `Document it` GA); any surfaced follow up enrolled |
+| `in-progress` (building) | `/develop` | milestone sub boxes tick one by one; code pointer filled |
+| `in-progress` (verified) | `/check verify` | `Build it` and milestones ticked; `Verify it` ticked |
+| `done` | **you, when you decide it is** (any skill sets it when you say so); `/sync` reconciles | boxes you ran ticked, skipped ones marked skipped; the tier's last stage (`Prototype` → after `/develop`; `Alpha` → after `/check verify`; `Beta`/`GA` → after `/test`) is the suggested point to call it done; `/sync` captures conventions |
+
+- **Next step** = the first unticked box (always a command or a tracked milestone).
+- **needs a decision** = run `/architect` first; otherwise go straight to `/develop` (or `/audit` for coding standards and tooling). The tag drops once the spec is captured.
+- **Atomic build tasks live in the spec's `## Build plan`, not here:** the scope carries only the milestone rollup.
+- **Status** `planned` → `in-progress` → `done`, plus `existing` (before this workflow) and `dropped` (removed from scope, kept for history).
+- **Approach tag** beside a heading (such as `· Facade`) overrides the project default for that feature; no tag inherits it.
+- **Workflow tier tag** beside a heading (such as `· GA`, `· Prototype`) sets that one feature's rigor above or below the project default; no tag inherits the default. It sets the feature's check boxes and each skill's next suggestion.
+- **Workflow** (header line) is the project default for what runs after `/develop`: **Prototype** = nothing (rely on `/develop`'s own build time self check); **Alpha** = `/check verify`; **Beta** = `/check verify` then `/test`; **GA** = adds a fresh model `/check review` then `/document`. A feature built on an unratified decision (an `Assumed` spec) stays flagged, and that never blocks `done`.
+- **Pointer line** (`spec <n> · code in <path>`): the spec link added by `/architect`, the code path by `/develop`.

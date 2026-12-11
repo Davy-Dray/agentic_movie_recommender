@@ -1,0 +1,11 @@
+{
+  "name": "@movie-app/tsconfig",
+  "version": "0.0.0",
+  "private": true,
+  "files": [
+    "base.json",
+    "library.json",
+    "nestjs.json",
+    "nextjs.json"
+  ]
+}
