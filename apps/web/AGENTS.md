@@ -14,11 +14,12 @@ Next.js 15 App Router web frontend deployed to Vercel (`fra1`). Handles public S
 | `src/components/layout/app-shell.tsx` | Responsive `AppShell` (skip link, desktop top navbar, mobile top bar with `ThemeToggle`, sticky mobile bottom tab bar) |
 | `src/components/movie/` | `PosterImage` (Next.js `<Image unoptimized fill />` + typographic fallback) and `MovieCard` / `MovieCardSkeleton` |
 | `src/components/feedback/` | `EmptyState` and `ErrorState` (`role="alert"`) |
-| `src/middleware.ts` | Refreshes Supabase SSR auth cookies via `supabase.auth.getUser()` |
-| `src/app/auth/callback/route.ts` | OAuth code exchange (`exchangeCodeForSession`) with validated `next` redirect |
-| `src/app/auth/confirm/route.ts` | Email OTP verification (`verifyOtp`) with validated `next` redirect |
-| `src/lib/auth/safe-redirect.ts` | Same origin redirect validation blocking open redirects |
-| `src/lib/api.ts` | Public and authenticated `@movie-app/api-client` helpers |
+| `src/middleware.ts` | Refreshes Supabase SSR auth cookies via `getUser()`, protects private routes (`/account`, `/watchlist`, `/vibe`, `/onboarding`), and copies cookies on redirect |
+| `src/app/auth/callback/route.ts` | OAuth and PKCE password reset code exchange (`exchangeCodeForSession`) with validated `next` redirect and `/sign-in?authError=callback` fallback |
+| `src/app/auth/confirm/route.ts` | Email OTP verification (`verifyOtp`) with validated `next` redirect and `/sign-in?authError=confirm` fallback |
+| `src/lib/auth/safe-redirect.ts` | Same origin redirect validation blocking protocol relative paths, backslashes, and control characters |
+| `src/lib/api.ts` | `getPublicApiClient()` and `getAuthedApiClient()` (`@movie-app/api-client`) helpers |
+| `src/components/auth/` | `useSupabaseUser`, `meQueryKey`, `AuthCard`, `EmailVerificationBanner`, and `AccountScheduledForDeletion` recovery gate |
 
 ## Commands
 
@@ -42,6 +43,7 @@ pnpm --filter @movie-app/web typecheck
 - Vercel builds `apps/web` from the committed `packages/api-client/src/schema.d.ts` without running `api#openapi`.
 - Dev output lives in `.next-dev` (`next.config.ts`) so running `pnpm build` never clobbers a running `next dev` server.
 - `/design-system` is a dev only showcase that calls `notFound()` whenever `NODE_ENV === "production"`.
+- Scope user queries by `userId` (for example `meQueryKey(userId)`) and call `queryClient.clear()` on sign out; `Providers` disables TanStack Query retries on `400`/`401`/`403`/`404`/`409`/`422`/`429`.
 
 ## Agent skills
 
@@ -53,5 +55,6 @@ pnpm --filter @movie-app/web typecheck
 
 - [0001. Stack and architecture](../../docs/specs/0001-stack-architecture/index.md)
 - [0003. Establish Warm Cinema Editorial design system and UI foundation](../../docs/specs/0003-design-system-ui-foundation/index.md)
+- [0004. Implement user authentication and account management](../../docs/specs/0004-user-auth-account-management/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

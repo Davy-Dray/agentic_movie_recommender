@@ -14,7 +14,11 @@ NestJS v11 backend deployed to Railway (EU West) as two separate processes from 
 | `src/app.config.ts` | Shared `configureApp()` (`/v1` prefix, strict `ValidationPipe`, global error filter) |
 | `src/infrastructure/database/database.module.ts` | Drizzle `DB_CONNECTION` provider with graceful close |
 | `src/infrastructure/redis/redis.module.ts` | Dual `ioredis` clients (`REDIS_CACHE_CLIENT` fail fast, `REDIS_BULLMQ_CLIENT` durable) |
-| `src/health/health.controller.ts` | `@Public() GET /v1/health` checking Postgres and Redis |
+| `src/health/health.controller.ts` | `@Public() @SkipThrottle() GET /v1/health` checking Postgres and Redis |
+| `src/auth/` | Global guard pipeline: `SupabaseJwtGuard` (`ES256` JWKS via `jose` v4), `UserThrottlerGuard`, and `ActiveUserGuard` (`purged_user:` tombstone + lazy `public.users` upsert) |
+| `src/account/` | `/v1/me` REST endpoints (`GET`, `PATCH`, `DELETE`, `POST /restore`) and `WorkerModule` daily `account-purge` BullMQ processor |
+| `src/common/audit/audit-logger.service.ts` | Structured redacted `nestjs-pino` security audit logs (`audit: true`) |
+| `src/infrastructure/supabase/supabase-admin.service.ts` | Isolated `SUPABASE_SERVICE_ROLE_KEY` client for `auth.admin.deleteUser()` |
 
 ## Commands
 
@@ -31,13 +35,15 @@ pnpm --filter @movie-app/api openapi
 - Inherits root `AGENTS.md` rules (Clean Architecture boundaries, folder by feature, strict TypeScript, documented OpenAPI DTOs).
 - Keep `ApiModule` (HTTP controllers + BullMQ producers) strictly separated from `WorkerModule` (`@Processor` consumers) so the HTTP server never executes background jobs.
 - Every route uses DTOs validated by `class-validator` and exposed through `@nestjs/swagger`; run `pnpm openapi:generate` whenever endpoints or DTOs change.
-- Verify Supabase `ES256` JWTs against JWKS globally; mark public routes explicitly with `@Public()`.
+- Verify Supabase `ES256` JWTs against JWKS globally (`SupabaseJwtGuard` -> `UserThrottlerGuard` -> `ActiveUserGuard`); mark public routes with `@Public()` and soft delete aware routes with `@AllowSoftDeleted()`.
+- Throw `HttpException` payloads with a machine readable `code` field (preserved by `GlobalHttpExceptionFilter` in `ErrorResponseDto`).
 
 ## Gotchas
 
 - `src/openapi.ts` must never require live Postgres, Redis, or runtime env vars so OpenAPI drift checks work cleanly in CI.
 - Railway sits ~8 to 15ms from Frankfurt Supabase; avoid sequential N+1 database queries.
 - Never run database migrations on app boot; Railway runs them via `preDeployCommand`.
+- Keep `jose` on v4 (`^4.15.9`, CJS+ESM) while `apps/api` compiles to CommonJS (`nest build`); `ConfigModule` loads `[".env.local", ".env", "apps/api/.env"]`.
 
 ## Agent skills
 
@@ -46,5 +52,6 @@ pnpm --filter @movie-app/api openapi
 ## Related specs
 
 - [0001. Stack and architecture](../../docs/specs/0001-stack-architecture/index.md)
+- [0004. Implement user authentication and account management](../../docs/specs/0004-user-auth-account-management/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._
