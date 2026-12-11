@@ -14,7 +14,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1 | Stack and architecture | Foundation | done |
 | 2 | Coding standards and tooling | Foundation | done |
 | 3 | Data model | Foundation | done |
-| 4 | Design system and UI foundation | Foundation | in-progress |
+| 4 | Design system and UI foundation | Foundation | done |
 | 5 | User authentication and account management | Slice 1 | planned |
 | 6 | Movie catalog sync and local cache | Slice 1 | planned |
 | 7 | Swipe onboarding and personalized feed | Slice 1 | planned |
@@ -58,7 +58,7 @@ Core entities and relationships every slice builds on: users, cached movies with
 - [x] Verify it: `/check verify data model`
 - [x] Test it: `/test data model`
 
-### 4. Design system and UI foundation · in-progress
+### 4. Design system and UI foundation · done
 spec [0003](../specs/0003-design-system-ui-foundation/index.md) · code in `design.md`, `apps/web/src/components/`, `apps/web/src/app/design-system/`
 Visual language, responsive mobile and desktop layout primitives, movie card patterns, and accessibility baseline so every screen feels cohesive and easy to use.
 **Done when:** `design.md` defines type, color, spacing, and core components, and base components meet WCAG AA contrast, keyboard navigation, and screen reader label standards.
@@ -68,8 +68,8 @@ Visual language, responsive mobile and desktop layout primitives, movie card pat
   - [x] Add `ThemeProvider`, `ThemeToggle`, theme synced `Toaster`, and shadcn/ui Radix primitives (`AC-2`, `AC-3`)
   - [x] Build responsive `AppShell` with skip link, desktop navbar, mobile top bar, and bottom tab bar (`AC-4`)
   - [x] Build `PosterImage`, `MovieCard`, feedback states, and dev only `/design-system` preview route (`AC-5`, `AC-6`, `AC-7`)
-- [ ] Verify it: `/check verify design system and UI foundation`
-- [ ] Test it: `/test design system and UI foundation`
+- [x] Verify it: `/check verify design system and UI foundation`
+- [x] Test it: `/test design system and UI foundation`
 
 ## Slice 1: Core recommendation loop
 
