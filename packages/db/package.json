@@ -17,7 +17,8 @@
     "build": "tsup src/index.ts --format esm,cjs --dts --clean",
     "typecheck": "tsc --noEmit",
     "generate": "drizzle-kit generate",
-    "migrate": "drizzle-kit migrate"
+    "migrate": "drizzle-kit migrate",
+    "check:rls": "node src/check-rls.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.2",

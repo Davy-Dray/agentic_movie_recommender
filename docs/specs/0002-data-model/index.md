@@ -1,7 +1,7 @@
 # 0002. Define core relational and vector data model
 
 **Date**: 2026-12-08
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

@@ -1,4 +1,10 @@
-// App tables are defined in Feature 3 (Data model).
-// Rule from Spec 0001: every table in the `public` schema must call `.enableRLS()`
-// with no policies (deny by default on Supabase PostgREST).
-export {};
+export * from "./enums.js";
+export * from "./inferred-types.js";
+export * from "./interactions.js";
+export * from "./jobs.js";
+export * from "./movies.js";
+export * from "./recommendations.js";
+export * from "./relations.js";
+export * from "./types.js";
+export * from "./users.js";
+export * from "./vibes.js";

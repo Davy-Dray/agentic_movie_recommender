@@ -12,6 +12,7 @@
       "!**/*.md",
       "!apps/api/openapi.json",
       "!packages/api-client/src/schema.d.ts",
+      "!packages/db/drizzle",
       "!.agents",
       "!skills-lock.json",
       "!supabase"
