@@ -5,6 +5,7 @@ import type Redis from "ioredis";
 import { LoggerModule } from "nestjs-pino";
 import { AccountModule } from "./account/account.module";
 import { AuthModule } from "./auth/auth.module";
+import { CatalogHttpModule } from "./catalog/catalog-http.module";
 import { HealthModule } from "./health/health.module";
 import { DatabaseModule } from "./infrastructure/database/database.module";
 import { REDIS_BULLMQ_CLIENT, RedisModule } from "./infrastructure/redis/redis.module";
@@ -41,6 +42,7 @@ import { REDIS_BULLMQ_CLIENT, RedisModule } from "./infrastructure/redis/redis.m
     AuthModule,
     HealthModule,
     AccountModule,
+    CatalogHttpModule,
   ],
 })
 export class ApiModule {}

@@ -12,7 +12,7 @@ Shared Drizzle ORM schema, `postgres.js` database client factory, and Drizzle Ki
 | `src/client.ts` | `postgres.js` connection factory (`max: 5` per process, TLS for non local URLs) |
 | `src/schema/` | Modular Drizzle schema (`enums`, `types`, `inferred-types`, `users`, `movies`, `interactions`, `recommendations`, `vibes`, `jobs`, `relations`, `index`) for all 15 tables and 6 enums |
 | `src/check-rls.ts` | Verifies RLS enabled, zero PostgREST policies, and zero unindexed FK columns across `public` tables |
-| `src/index.ts` | Single root `"."` export for `createDb`, `schema`, JSONB interfaces, and `Entity` / `NewEntity` types |
+| `src/index.ts` | Single root `"."` export for `createDb`, `schema`, Drizzle query helpers (`and`, `asc`, `desc`, `eq`, `gte`, `inArray`, `isNotNull`, `isNull`, `sql`), JSONB interfaces, and `Entity` / `NewEntity` types |
 
 ## Commands
 
@@ -37,6 +37,7 @@ pnpm --filter @movie-app/db check:rls
 - Ship both `"main"` / `"types"` and `"exports"` in `package.json` so NestJS CommonJS builds and Next.js ESM builds both resolve `@movie-app/db`.
 - Migrations run via Railway `preDeployCommand` on `apps/api`, never inside app boot code.
 - Drizzle Kit `0.31` requires explicit names on expression indexes, inline SQL literals in `check()` (no JS template parameters or semicolons), and `.op("vector_cosine_ops")` on HNSW indexes; `drizzle/` is excluded from Biome formatting.
+- Pass JS `Date` values through typed Drizzle operators (`gte`, `eq`, etc.) rather than raw `sql` template interpolation so `postgres.js` receives serialized timestamps.
 
 ## Related specs
 

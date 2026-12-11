@@ -8,6 +8,7 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { Reflector } from "@nestjs/core";
 import { createRemoteJWKSet, errors as joseErrors, jwtVerify } from "jose";
+import { IS_OPTIONAL_AUTH_KEY } from "../common/decorators/optional-auth.decorator";
 import { IS_PUBLIC_KEY } from "../common/decorators/public.decorator";
 import type { AuthenticatedRequest } from "./auth.types";
 
@@ -42,11 +43,16 @@ export class SupabaseJwtGuard implements CanActivate {
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    const isOptionalAuth = this.reflector.getAllAndOverride<boolean>(IS_OPTIONAL_AUTH_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
-    if (isPublic) {
+
+    if (isPublic && !isOptionalAuth) {
       return true;
     }
 
@@ -54,6 +60,29 @@ export class SupabaseJwtGuard implements CanActivate {
     const authHeader = request.headers.authorization;
     const match = authHeader ? BEARER_REGEX.exec(authHeader) : null;
     const token = match?.[1]?.trim();
+
+    if (isOptionalAuth) {
+      if (!token) {
+        return true;
+      }
+      try {
+        const { jwks, issuer } = this.getJwks();
+        const { payload } = await jwtVerify(token, jwks, {
+          algorithms: ["ES256"],
+          issuer,
+          audience: "authenticated",
+        });
+        const sub = typeof payload.sub === "string" ? payload.sub : "";
+        const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+        if (UUID_REGEX.test(sub) && email) {
+          request.jwtIdentity = { userId: sub, email };
+        }
+      } catch {
+        // Public optional-auth route: ignore invalid tokens or transient JWKS faults
+      }
+      return true;
+    }
+
     if (!token) {
       throw new UnauthorizedException({
         code: "MISSING_BEARER_TOKEN",

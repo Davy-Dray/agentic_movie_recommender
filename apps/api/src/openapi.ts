@@ -7,6 +7,9 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AccountController } from "./account/account.controller";
 import { AccountService } from "./account/account.service";
 import { configureApp } from "./app.config";
+import { CatalogService } from "./catalog/catalog.service";
+import { GenresController } from "./catalog/genres.controller";
+import { MoviesController } from "./catalog/movies.controller";
 import { ErrorResponseDto } from "./common/dto/error-response.dto";
 import { HealthController } from "./health/health.controller";
 import { HealthService } from "./health/health.service";
@@ -17,7 +20,7 @@ import { HealthService } from "./health/health.service";
  * so `pnpm openapi:generate` runs cleanly in CI.
  */
 @Module({
-  controllers: [HealthController, AccountController],
+  controllers: [HealthController, AccountController, GenresController, MoviesController],
   providers: [
     {
       provide: HealthService,
@@ -25,6 +28,10 @@ import { HealthService } from "./health/health.service";
     },
     {
       provide: AccountService,
+      useValue: {},
+    },
+    {
+      provide: CatalogService,
       useValue: {},
     },
   ],

@@ -16,7 +16,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 3 | Data model | Foundation | done |
 | 4 | Design system and UI foundation | Foundation | done |
 | 5 | User authentication and account management | Slice 1 | done |
-| 6 | Movie catalog sync and local cache | Slice 1 | planned |
+| 6 | Movie catalog sync and local cache | Slice 1 | done |
 | 7 | Swipe onboarding and personalized feed | Slice 1 | planned |
 | 8 | Letterboxd CSV import | Slice 2 | planned |
 | 9 | Watchlist, watched, and dismiss actions | Slice 3 | planned |
@@ -88,10 +88,18 @@ Real user sign up, sign in, session handling, and account deletion so taste prof
 - [x] Review it (fresh model): `/check review user authentication and account management`
 - [x] Document it: `/document user authentication and account management`
 
-### 6. Movie catalog sync and local cache · needs a decision
+### 6. Movie catalog sync and local cache · done
+spec [0005](../specs/0005-movie-catalog-sync/index.md) · code in `apps/api/src/catalog/`, `apps/api/src/auth/`, `packages/api-client/`
 Fetch live movie metadata, posters, cast, runtime, and regional streaming availability, and cache them locally so browsing stays fast and external API costs stay low.
 **Done when:** movies can be fetched and refreshed on demand, cached entries serve feed and detail views without redundant external calls, and missing metadata falls back gracefully.
-- [ ] Design it (spec): `/architect movie catalog sync and local cache`
+- [x] Design it (spec): `/architect movie catalog sync and local cache`
+- [x] Build it: `/develop movie catalog sync and local cache`
+  - [x] Build `TmdbClientService`, shared Redis rate limiter, single flight lock, and `CatalogRepository` plus `CatalogService` in `CatalogCoreModule` (`AC-2`, `AC-3`, `AC-4`, `AC-5`, `AC-6`, `AC-7`)
+  - [x] Add `@OptionalAuth()` and public IP throttling, implement `CatalogHttpModule` endpoints and Swagger DTOs, and regenerate `packages/api-client` (`AC-2`, `AC-3`, `AC-8`)
+  - [x] Implement `CatalogSyncModule` and BullMQ `catalog-sync` worker processor with weekly fan out scheduler and circuit breaker (`AC-4`, `AC-7`)
+  - [x] Author curated 50 film starter deck manifest and standalone `seed:catalog` CLI script (`AC-1`, `AC-6`)
+- [x] Verify it: `/check verify movie catalog sync and local cache`
+- [x] Test it: `/test movie catalog sync and local cache`
 
 ### 7. Swipe onboarding and personalized feed · needs a decision
 The first working end to end thread of the product: a signed in user swipes through a starter deck of real movies to seed their taste, then sees a personalized recommendation feed where every pick explains why it fits them.

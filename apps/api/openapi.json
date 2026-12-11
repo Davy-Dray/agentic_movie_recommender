@@ -226,6 +226,351 @@
           "account"
         ]
       }
+    },
+    "/v1/genres": {
+      "get": {
+        "operationId": "GenresController_listGenres",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenresResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List all cached TMDB movie genres",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/movies/search": {
+      "get": {
+        "operationId": "MoviesController_searchMovies",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "Movie title search query",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "description": "Primary release year filter",
+            "schema": {
+              "minimum": 1888,
+              "maximum": 2100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Result page number",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10,
+              "default": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieSearchResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search TMDB movies by title and optional release year",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/movies/tmdb/{tmdbId}": {
+      "get": {
+        "operationId": "MoviesController_getByTmdbId",
+        "parameters": [
+          {
+            "name": "tmdbId",
+            "required": true,
+            "in": "path",
+            "description": "TMDB movie ID",
+            "schema": {
+              "minimum": 1,
+              "maximum": 2147483647,
+              "type": "number"
+            }
+          },
+          {
+            "name": "region",
+            "required": false,
+            "in": "query",
+            "description": "Two letter ISO 3166-1 alpha-2 country code for streaming availability",
+            "schema": {
+              "example": "US",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Fetch or cache a movie by TMDB ID with regional watch providers",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/movies/{idOrSlug}": {
+      "get": {
+        "operationId": "MoviesController_getByIdOrSlug",
+        "parameters": [
+          {
+            "name": "idOrSlug",
+            "required": true,
+            "in": "path",
+            "description": "Local movie UUID or URL slug",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "required": false,
+            "in": "query",
+            "description": "Two letter ISO 3166-1 alpha-2 country code for streaming availability",
+            "schema": {
+              "example": "US",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get a cached movie by UUID or slug with regional watch providers",
+        "tags": [
+          "catalog"
+        ]
+      }
     }
   },
   "info": {
@@ -436,6 +781,428 @@
         "required": [
           "deletedAt",
           "purgeAfter"
+        ]
+      },
+      "GenreDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tmdbId": {
+            "type": "number",
+            "example": 878
+          },
+          "name": {
+            "type": "string",
+            "example": "Science Fiction"
+          },
+          "slug": {
+            "type": "string",
+            "example": "science-fiction"
+          }
+        },
+        "required": [
+          "id",
+          "tmdbId",
+          "name",
+          "slug"
+        ]
+      },
+      "GenresResponseDto": {
+        "type": "object",
+        "properties": {
+          "genres": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenreDto"
+            }
+          }
+        },
+        "required": [
+          "genres"
+        ]
+      },
+      "MovieSearchItemDto": {
+        "type": "object",
+        "properties": {
+          "tmdbId": {
+            "type": "number",
+            "example": 27205
+          },
+          "title": {
+            "type": "string",
+            "example": "Inception"
+          },
+          "originalTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "releaseYear": {
+            "type": "number",
+            "nullable": true,
+            "example": 2010
+          },
+          "posterPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "voteAverage": {
+            "type": "number",
+            "nullable": true,
+            "example": 8.4
+          },
+          "genreTmdbIds": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "tmdbId",
+          "title",
+          "originalTitle",
+          "overview",
+          "releaseYear",
+          "posterPath",
+          "voteAverage",
+          "genreTmdbIds"
+        ]
+      },
+      "MovieSearchResponseDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 1,
+            "maximum": 10
+          },
+          "totalResults": {
+            "type": "number",
+            "example": 12
+          },
+          "imageBaseUrl": {
+            "type": "string",
+            "example": "https://image.tmdb.org/t/p/"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovieSearchItemDto"
+            }
+          }
+        },
+        "required": [
+          "page",
+          "totalPages",
+          "totalResults",
+          "imageBaseUrl",
+          "results"
+        ]
+      },
+      "MovieDirectorDto": {
+        "type": "object",
+        "properties": {
+          "tmdbId": {
+            "type": "number",
+            "example": 137427
+          },
+          "name": {
+            "type": "string",
+            "example": "Denis Villeneuve"
+          }
+        },
+        "required": [
+          "tmdbId",
+          "name"
+        ]
+      },
+      "MovieCastMemberDto": {
+        "type": "object",
+        "properties": {
+          "tmdbId": {
+            "type": "number",
+            "example": 1190668
+          },
+          "name": {
+            "type": "string",
+            "example": "Timothée Chalamet"
+          },
+          "character": {
+            "type": "string",
+            "example": "Paul Atreides"
+          },
+          "profilePath": {
+            "type": "string",
+            "nullable": true,
+            "example": "/BE2sdjpgsa2rNTFa66f7upkaOP.jpg"
+          }
+        },
+        "required": [
+          "tmdbId",
+          "name",
+          "character",
+          "profilePath"
+        ]
+      },
+      "MovieCreditsDto": {
+        "type": "object",
+        "properties": {
+          "directors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovieDirectorDto"
+            }
+          },
+          "cast": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovieCastMemberDto"
+            }
+          }
+        },
+        "required": [
+          "directors",
+          "cast"
+        ]
+      },
+      "MovieWatchProviderDto": {
+        "type": "object",
+        "properties": {
+          "providerId": {
+            "type": "number",
+            "example": 8
+          },
+          "providerName": {
+            "type": "string",
+            "example": "Netflix"
+          },
+          "logoPath": {
+            "type": "string",
+            "nullable": true,
+            "example": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg"
+          },
+          "displayPriority": {
+            "type": "number",
+            "example": 1
+          }
+        },
+        "required": [
+          "providerId",
+          "providerName",
+          "logoPath",
+          "displayPriority"
+        ]
+      },
+      "MovieWatchProvidersDto": {
+        "type": "object",
+        "properties": {
+          "flatrate": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovieWatchProviderDto"
+            }
+          },
+          "rent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovieWatchProviderDto"
+            }
+          },
+          "buy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovieWatchProviderDto"
+            }
+          },
+          "free": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovieWatchProviderDto"
+            }
+          }
+        },
+        "required": [
+          "flatrate",
+          "rent",
+          "buy",
+          "free"
+        ]
+      },
+      "MovieAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string",
+            "example": "US"
+          },
+          "tmdbLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "providers": {
+            "$ref": "#/components/schemas/MovieWatchProvidersDto"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "region",
+          "tmdbLink",
+          "providers",
+          "fetchedAt"
+        ]
+      },
+      "CatalogAttributionDto": {
+        "type": "object",
+        "properties": {
+          "tmdb": {
+            "type": "string",
+            "example": "This product uses the TMDB API but is not endorsed or certified by TMDB."
+          },
+          "justWatch": {
+            "type": "string",
+            "example": "Streaming availability data provided by JustWatch via TMDB."
+          }
+        },
+        "required": [
+          "tmdb",
+          "justWatch"
+        ]
+      },
+      "MovieDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tmdbId": {
+            "type": "number",
+            "example": 693134
+          },
+          "slug": {
+            "type": "string",
+            "example": "dune-part-two-693134"
+          },
+          "title": {
+            "type": "string",
+            "example": "Dune: Part Two"
+          },
+          "originalTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "releaseDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2024-02-27"
+          },
+          "releaseYear": {
+            "type": "number",
+            "nullable": true,
+            "example": 2024
+          },
+          "runtimeMinutes": {
+            "type": "number",
+            "nullable": true,
+            "example": 166
+          },
+          "posterPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "backdropPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "originalLanguage": {
+            "type": "string",
+            "nullable": true,
+            "example": "en"
+          },
+          "voteAverage": {
+            "type": "number",
+            "nullable": true,
+            "example": 8.2
+          },
+          "voteCount": {
+            "type": "number",
+            "nullable": true,
+            "example": 5400
+          },
+          "popularity": {
+            "type": "number",
+            "nullable": true,
+            "example": 142.5
+          },
+          "tmdbSyncedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenreDto"
+            }
+          },
+          "credits": {
+            "$ref": "#/components/schemas/MovieCreditsDto"
+          },
+          "region": {
+            "type": "string",
+            "example": "US"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/MovieAvailabilityDto"
+          },
+          "imageBaseUrl": {
+            "type": "string",
+            "example": "https://image.tmdb.org/t/p/"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/CatalogAttributionDto"
+          }
+        },
+        "required": [
+          "id",
+          "tmdbId",
+          "slug",
+          "title",
+          "originalTitle",
+          "overview",
+          "releaseDate",
+          "releaseYear",
+          "runtimeMinutes",
+          "posterPath",
+          "backdropPath",
+          "originalLanguage",
+          "voteAverage",
+          "voteCount",
+          "popularity",
+          "tmdbSyncedAt",
+          "genres",
+          "credits",
+          "region",
+          "availability",
+          "imageBaseUrl",
+          "attribution"
         ]
       }
     }

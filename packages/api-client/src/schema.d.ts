@@ -57,6 +57,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/genres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all cached TMDB movie genres */
+        get: operations["GenresController_listGenres"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/movies/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search TMDB movies by title and optional release year */
+        get: operations["MoviesController_searchMovies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/movies/tmdb/{tmdbId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fetch or cache a movie by TMDB ID with regional watch providers */
+        get: operations["MoviesController_getByTmdbId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/movies/{idOrSlug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a cached movie by UUID or slug with regional watch providers */
+        get: operations["MoviesController_getByIdOrSlug"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -142,6 +210,132 @@ export interface components {
             deletedAt: string;
             /** @example 2027-01-10T12:00:00.000Z */
             purgeAfter: string;
+        };
+        GenreDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 878 */
+            tmdbId: number;
+            /** @example Science Fiction */
+            name: string;
+            /** @example science-fiction */
+            slug: string;
+        };
+        GenresResponseDto: {
+            genres: components["schemas"]["GenreDto"][];
+        };
+        MovieSearchItemDto: {
+            /** @example 27205 */
+            tmdbId: number;
+            /** @example Inception */
+            title: string;
+            originalTitle: string | null;
+            overview: string | null;
+            /** @example 2010 */
+            releaseYear: number | null;
+            posterPath: string | null;
+            /** @example 8.4 */
+            voteAverage: number | null;
+            genreTmdbIds: number[];
+        };
+        MovieSearchResponseDto: {
+            /** @example 1 */
+            page: number;
+            /** @example 1 */
+            totalPages: number;
+            /** @example 12 */
+            totalResults: number;
+            /** @example https://image.tmdb.org/t/p/ */
+            imageBaseUrl: string;
+            results: components["schemas"]["MovieSearchItemDto"][];
+        };
+        MovieDirectorDto: {
+            /** @example 137427 */
+            tmdbId: number;
+            /** @example Denis Villeneuve */
+            name: string;
+        };
+        MovieCastMemberDto: {
+            /** @example 1190668 */
+            tmdbId: number;
+            /** @example Timothée Chalamet */
+            name: string;
+            /** @example Paul Atreides */
+            character: string;
+            /** @example /BE2sdjpgsa2rNTFa66f7upkaOP.jpg */
+            profilePath: string | null;
+        };
+        MovieCreditsDto: {
+            directors: components["schemas"]["MovieDirectorDto"][];
+            cast: components["schemas"]["MovieCastMemberDto"][];
+        };
+        MovieWatchProviderDto: {
+            /** @example 8 */
+            providerId: number;
+            /** @example Netflix */
+            providerName: string;
+            /** @example /pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg */
+            logoPath: string | null;
+            /** @example 1 */
+            displayPriority: number;
+        };
+        MovieWatchProvidersDto: {
+            flatrate: components["schemas"]["MovieWatchProviderDto"][];
+            rent: components["schemas"]["MovieWatchProviderDto"][];
+            buy: components["schemas"]["MovieWatchProviderDto"][];
+            free: components["schemas"]["MovieWatchProviderDto"][];
+        };
+        MovieAvailabilityDto: {
+            /** @example US */
+            region: string;
+            tmdbLink: string | null;
+            providers: components["schemas"]["MovieWatchProvidersDto"];
+            /** Format: date-time */
+            fetchedAt: string;
+        };
+        CatalogAttributionDto: {
+            /** @example This product uses the TMDB API but is not endorsed or certified by TMDB. */
+            tmdb: string;
+            /** @example Streaming availability data provided by JustWatch via TMDB. */
+            justWatch: string;
+        };
+        MovieDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 693134 */
+            tmdbId: number;
+            /** @example dune-part-two-693134 */
+            slug: string;
+            /** @example Dune: Part Two */
+            title: string;
+            originalTitle: string | null;
+            overview: string | null;
+            /** @example 2024-02-27 */
+            releaseDate: string | null;
+            /** @example 2024 */
+            releaseYear: number | null;
+            /** @example 166 */
+            runtimeMinutes: number | null;
+            posterPath: string | null;
+            backdropPath: string | null;
+            /** @example en */
+            originalLanguage: string | null;
+            /** @example 8.2 */
+            voteAverage: number | null;
+            /** @example 5400 */
+            voteCount: number | null;
+            /** @example 142.5 */
+            popularity: number | null;
+            /** Format: date-time */
+            tmdbSyncedAt: string;
+            genres: components["schemas"]["GenreDto"][];
+            credits: components["schemas"]["MovieCreditsDto"];
+            /** @example US */
+            region: string;
+            availability: components["schemas"]["MovieAvailabilityDto"];
+            /** @example https://image.tmdb.org/t/p/ */
+            imageBaseUrl: string;
+            attribution: components["schemas"]["CatalogAttributionDto"];
         };
     };
     responses: never;
@@ -310,6 +504,237 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    GenresController_listGenres: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenresResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MoviesController_searchMovies: {
+        parameters: {
+            query: {
+                /** @description Movie title search query */
+                q: string;
+                /** @description Primary release year filter */
+                year?: number;
+                /** @description Result page number */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieSearchResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MoviesController_getByTmdbId: {
+        parameters: {
+            query?: {
+                /** @description Two letter ISO 3166-1 alpha-2 country code for streaming availability */
+                region?: string;
+            };
+            header?: never;
+            path: {
+                /** @description TMDB movie ID */
+                tmdbId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MoviesController_getByIdOrSlug: {
+        parameters: {
+            query?: {
+                /** @description Two letter ISO 3166-1 alpha-2 country code for streaming availability */
+                region?: string;
+            };
+            header?: never;
+            path: {
+                /** @description Local movie UUID or URL slug */
+                idOrSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

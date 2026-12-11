@@ -1,4 +1,4 @@
-export { sql } from "drizzle-orm";
+export { and, asc, desc, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 export { createDb, type Database, type DbConnection } from "./client.js";
 export * as schema from "./schema/index.js";
 export type {
