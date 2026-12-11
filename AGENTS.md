@@ -21,7 +21,8 @@ pnpm install
 # Local services + dev servers
 docker compose up -d && npx supabase start && pnpm dev
 
-# Build and typecheck
+# Lint, format, build, and typecheck
+pnpm check
 pnpm build
 pnpm typecheck
 
@@ -31,10 +32,10 @@ pnpm openapi:generate
 
 ## Tooling
 
-- **Linting and formatting**: Biome across all workspaces (to be installed by `/develop tooling`).
+- **Linting and formatting**: Biome across all workspaces (`biome.json`, `pnpm check`).
 - **Pre commit checks**: Husky + `lint-staged` running lint, format, and typecheck on every commit.
 - **Testing gate**: typecheck + `/check verify` for now (add a unit and integration test runner later when Slice 1 logic lands).
-- **CI**: `.github/workflows/ci.yml` runs install, typecheck, build, and OpenAPI drift check (extend with Biome check in `/develop tooling`).
+- **CI**: `.github/workflows/ci.yml` runs install, Biome check, typecheck, build, OpenAPI drift check, and a `pgvector` Postgres job running Drizzle migrations plus `check:rls`.
 
 ## Git
 
