@@ -15,5 +15,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/?authError=callback`);
+  return NextResponse.redirect(`${origin}/sign-in?authError=callback`);
 }

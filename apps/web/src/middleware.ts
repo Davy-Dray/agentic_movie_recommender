@@ -58,10 +58,14 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  // Refreshes expired auth cookies via Supabase Auth.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Refreshes expired auth cookies via Supabase Auth; treat thrown network errors as signed out.
+  let user = null;
+  try {
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch {
+    user = null;
+  }
 
   if (!user && isPrivateRoute(pathname)) {
     const signInUrl = new URL("/sign-in", request.url);

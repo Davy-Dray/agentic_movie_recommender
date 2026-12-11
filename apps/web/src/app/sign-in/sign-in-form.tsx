@@ -41,7 +41,11 @@ export function SignInForm({ nextParam, authError }: SignInFormProps) {
       });
 
       if (error) {
-        setErrorMessage("Invalid email or password.");
+        if (error.code === "email_not_confirmed") {
+          setErrorMessage("Please confirm your email address before signing in.");
+        } else {
+          setErrorMessage("Invalid email or password.");
+        }
         return;
       }
 

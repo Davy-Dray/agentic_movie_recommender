@@ -13,7 +13,10 @@ import { REDIS_BULLMQ_CLIENT, RedisModule } from "./infrastructure/redis/redis.m
  */
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: [".env.local", ".env", "apps/api/.env"],
+    }),
     LoggerModule.forRoot({
       pinoHttp: {
         level: process.env.NODE_ENV === "production" ? "info" : "debug",

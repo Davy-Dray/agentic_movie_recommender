@@ -6,7 +6,11 @@ import { useCallback, useEffect, useState } from "react";
 import { getAuthedApiClient } from "@/lib/api";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
-export const ME_QUERY_KEY = ["me"] as const;
+export const ME_QUERY_ROOT = ["me"] as const;
+
+export function meQueryKey(userId: string | null | undefined) {
+  return ["me", userId ?? "anonymous"] as const;
+}
 
 export interface MeProfile {
   id: string;
@@ -61,6 +65,8 @@ export function useSupabaseUser() {
       setUser(session?.user ?? null);
       if (event === "SIGNED_OUT") {
         queryClient.clear();
+      } else if (event === "SIGNED_IN" || event === "USER_UPDATED") {
+        void queryClient.invalidateQueries({ queryKey: ME_QUERY_ROOT });
       }
     });
 
@@ -81,10 +87,10 @@ export function useSupabaseUser() {
   return { user, loading, signOutLocal };
 }
 
-export function useMeQuery(enabled: boolean) {
+export function useMeQuery(userId: string | null | undefined, enabled: boolean) {
   return useQuery<MeProfile>({
-    queryKey: ME_QUERY_KEY,
-    enabled,
+    queryKey: meQueryKey(userId),
+    enabled: enabled && Boolean(userId),
     queryFn: async () => {
       const client = getAuthedApiClient();
       const { data, error, response } = await client.GET("/v1/me");

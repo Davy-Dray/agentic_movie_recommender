@@ -5,7 +5,7 @@ import { LogOut, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ME_QUERY_KEY, useMeQuery, useSupabaseUser } from "@/components/auth/use-auth-session";
+import { meQueryKey, useMeQuery, useSupabaseUser } from "@/components/auth/use-auth-session";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,19 +44,20 @@ export function AccountSettings() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user, loading: authLoading, signOutLocal } = useSupabaseUser();
-  const meQuery = useMeQuery(Boolean(user));
+  const meQuery = useMeQuery(user?.id, Boolean(user));
 
   const [displayName, setDisplayName] = useState("");
   const [region, setRegion] = useState("US");
+  const [isDirty, setIsDirty] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
 
   useEffect(() => {
-    if (meQuery.data) {
+    if (meQuery.data && !isDirty) {
       setDisplayName(meQuery.data.displayName ?? "");
       setRegion(meQuery.data.region);
     }
-  }, [meQuery.data]);
+  }, [meQuery.data, isDirty]);
 
   const updateMutation = useMutation({
     mutationFn: async () => {
@@ -77,7 +78,8 @@ export function AccountSettings() {
       return data;
     },
     onSuccess: (updated) => {
-      queryClient.setQueryData(ME_QUERY_KEY, updated);
+      queryClient.setQueryData(meQueryKey(user?.id), updated);
+      setIsDirty(false);
       toast.success("Profile settings saved.");
     },
     onError: (err: Error) => {
@@ -118,9 +120,13 @@ export function AccountSettings() {
   };
 
   const handleSignOut = async () => {
-    await signOutLocal();
-    router.push("/sign-in");
-    router.refresh();
+    try {
+      await signOutLocal();
+      router.push("/sign-in");
+      router.refresh();
+    } catch {
+      toast.error("Could not sign out right now. Please try again.");
+    }
   };
 
   if (authLoading || meQuery.isLoading) {
@@ -187,7 +193,10 @@ export function AccountSettings() {
               id="account-display-name"
               maxLength={80}
               value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
+              onChange={(e) => {
+                setDisplayName(e.target.value);
+                setIsDirty(true);
+              }}
               placeholder="Optional name shown on shared lists"
             />
           </div>
@@ -199,9 +208,15 @@ export function AccountSettings() {
             <select
               id="account-region"
               value={region}
-              onChange={(e) => setRegion(e.target.value)}
+              onChange={(e) => {
+                setRegion(e.target.value);
+                setIsDirty(true);
+              }}
               className="flex min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink transition-colors"
             >
+              {!REGION_OPTIONS.some((opt) => opt.code === region) ? (
+                <option value={region}>{region}</option>
+              ) : null}
               {REGION_OPTIONS.map((opt) => (
                 <option key={opt.code} value={opt.code}>
                   {opt.label}

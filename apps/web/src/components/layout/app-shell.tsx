@@ -9,6 +9,7 @@ import { EmailVerificationBanner } from "@/components/auth/email-verification-ba
 import { useMeQuery, useSupabaseUser } from "@/components/auth/use-auth-session";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -48,10 +49,11 @@ function isRecoveryExempt(pathname: string): boolean {
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
   const { user, loading: authLoading, signOutLocal } = useSupabaseUser();
-  const meQuery = useMeQuery(Boolean(user) && !isRecoveryExempt(pathname));
+  const exemptFromRecovery = isRecoveryExempt(pathname);
+  const meQuery = useMeQuery(user?.id, Boolean(user) && !exemptFromRecovery);
 
-  const isSoftDeleted =
-    Boolean(user) && !isRecoveryExempt(pathname) && Boolean(meQuery.data?.deletedAt);
+  const isCheckingRecovery = Boolean(user) && !exemptFromRecovery && meQuery.isPending;
+  const isSoftDeleted = Boolean(user) && !exemptFromRecovery && Boolean(meQuery.data?.deletedAt);
   const showVerificationBanner =
     Boolean(user) && !isSoftDeleted && !user?.email_confirmed_at && Boolean(user?.email);
 
@@ -123,8 +125,14 @@ export function AppShell({ children }: AppShellProps) {
         tabIndex={-1}
         className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-24 outline-none sm:px-6 md:pb-10 lg:px-8"
       >
-        {isSoftDeleted ? (
+        {isCheckingRecovery ? (
+          <div className="mx-auto max-w-2xl space-y-4 py-8">
+            <Skeleton className="h-8 w-48" />
+            <Skeleton className="h-48 w-full rounded-xl" />
+          </div>
+        ) : isSoftDeleted && user ? (
           <AccountScheduledForDeletion
+            userId={user.id}
             purgeAfter={meQuery.data?.purgeAfter ?? null}
             onSignOut={signOutLocal}
           />

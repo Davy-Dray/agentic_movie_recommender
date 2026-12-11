@@ -4,11 +4,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ME_QUERY_KEY } from "@/components/auth/use-auth-session";
+import { meQueryKey } from "@/components/auth/use-auth-session";
 import { Button } from "@/components/ui/button";
 import { getAuthedApiClient } from "@/lib/api";
 
 export interface AccountScheduledForDeletionProps {
+  userId: string;
   purgeAfter: string | null;
   onSignOut: () => Promise<void>;
 }
@@ -28,6 +29,7 @@ function formatPurgeDate(purgeAfter: string | null): string {
 }
 
 export function AccountScheduledForDeletion({
+  userId,
   purgeAfter,
   onSignOut,
 }: AccountScheduledForDeletionProps) {
@@ -54,12 +56,15 @@ export function AccountScheduledForDeletion({
       return data;
     },
     onSuccess: (restored) => {
-      queryClient.setQueryData(ME_QUERY_KEY, restored);
+      queryClient.setQueryData(meQueryKey(userId), restored);
       toast.success("Welcome back! Your account has been restored.");
       router.refresh();
     },
     onError: (err: Error & { code?: string }) => {
-      if (err.code === "ACCOUNT_PURGE_EXPIRED") {
+      if (err.code === "ACCOUNT_ALREADY_ACTIVE") {
+        void queryClient.invalidateQueries({ queryKey: meQueryKey(userId) });
+        toast.success("Your account is already active.");
+      } else if (err.code === "ACCOUNT_PURGE_EXPIRED") {
         toast.error("The 30 day recovery window has expired and your account is being purged.");
       } else {
         toast.error(err.message);
@@ -68,9 +73,13 @@ export function AccountScheduledForDeletion({
   });
 
   const handleSignOut = async () => {
-    await onSignOut();
-    router.push("/sign-in");
-    router.refresh();
+    try {
+      await onSignOut();
+      router.push("/sign-in");
+      router.refresh();
+    } catch {
+      toast.error("Could not sign out right now. Please try again.");
+    }
   };
 
   return (

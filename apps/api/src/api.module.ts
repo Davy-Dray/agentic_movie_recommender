@@ -15,7 +15,10 @@ import { REDIS_BULLMQ_CLIENT, RedisModule } from "./infrastructure/redis/redis.m
  */
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: [".env.local", ".env", "apps/api/.env"],
+    }),
     LoggerModule.forRoot({
       forRoutes: ["{*splat}"],
       pinoHttp: {

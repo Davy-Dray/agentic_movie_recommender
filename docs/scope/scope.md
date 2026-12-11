@@ -83,9 +83,9 @@ Real user sign up, sign in, session handling, and account deletion so taste prof
   - [x] Implement `/v1/me` REST endpoints and regenerate `packages/api-client` (`AC-3`, `AC-4`)
   - [x] Implement `SupabaseAdminService` and daily BullMQ `account-purge` worker with Redis tombstone (`AC-4`, `AC-5`)
   - [x] Harden middleware and redirect checks, configure local `ES256` keys, and build auth, `/account`, and 30 day recovery UI in `apps/web` (`AC-6`, `AC-7`, `AC-8`)
-- [ ] Verify it: `/check verify user authentication and account management`
-- [ ] Test it: `/test user authentication and account management`
-- [ ] Review it (fresh model): `/check review user authentication and account management`
+- [x] Verify it: `/check verify user authentication and account management`
+- [x] Test it: `/test user authentication and account management`
+- [x] Review it (fresh model): `/check review user authentication and account management`
 - [ ] Document it: `/document user authentication and account management`
 
 ### 6. Movie catalog sync and local cache · needs a decision

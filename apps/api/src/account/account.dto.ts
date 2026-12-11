@@ -44,10 +44,11 @@ export class UpdateMeDto {
   displayName?: string | null;
 
   @ApiPropertyOptional({ example: "DE", description: "Two letter uppercase ISO country code" })
-  @IsOptional()
+  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
   @Transform(({ value }: { value: unknown }) =>
     typeof value === "string" ? value.trim().toUpperCase() : value,
   )
+  @IsString({ message: "region must be a two letter uppercase ISO country code" })
   @Matches(/^[A-Z]{2}$/, {
     message: "region must be a two letter uppercase ISO country code",
   })

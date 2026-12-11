@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { ThrottlerGuard, type ThrottlerRequest } from "@nestjs/throttler";
+import { ThrottlerException, ThrottlerGuard, type ThrottlerRequest } from "@nestjs/throttler";
 import type { AuthenticatedRequest } from "./auth.types";
 
 @Injectable()
@@ -15,14 +15,7 @@ export class UserThrottlerGuard extends ThrottlerGuard {
     try {
       return await super.handleRequest(requestProps);
     } catch (error) {
-      // ThrottlerException has status 429; rethrow real rate-limit rejections.
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        "getStatus" in error &&
-        typeof (error as { getStatus: () => number }).getStatus === "function" &&
-        (error as { getStatus: () => number }).getStatus() === 429
-      ) {
+      if (error instanceof ThrottlerException) {
         throw error;
       }
       this.guardLogger.warn(

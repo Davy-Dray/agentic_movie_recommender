@@ -20,5 +20,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/?authError=confirm`);
+  return NextResponse.redirect(`${origin}/sign-in?authError=confirm`);
 }

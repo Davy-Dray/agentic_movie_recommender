@@ -1,5 +1,5 @@
 import { type DbConnection, schema, sql, type User } from "@movie-app/db";
-import { ConflictException, Inject, Injectable } from "@nestjs/common";
+import { ConflictException, ForbiddenException, Inject, Injectable } from "@nestjs/common";
 import { AuditLoggerService } from "../common/audit/audit-logger.service";
 import { DB_CONNECTION } from "../infrastructure/database/database.module";
 import type { DeleteMeResponseDto, MeResponseDto, UpdateMeDto } from "./account.dto";
@@ -37,7 +37,7 @@ export class AccountService {
     auditCtx: RequestAuditContext,
   ): Promise<MeResponseDto> {
     const nextDisplayName = dto.displayName !== undefined ? dto.displayName : user.displayName;
-    const nextRegion = dto.region !== undefined ? dto.region : user.region;
+    const nextRegion = dto.region !== undefined && dto.region !== null ? dto.region : user.region;
 
     if (nextDisplayName === user.displayName && nextRegion === user.region) {
       return this.toMeResponse(user);
@@ -53,7 +53,14 @@ export class AccountService {
       .where(sql`${schema.users.id} = ${user.id} AND ${schema.users.deletedAt} IS NULL`)
       .returning();
 
-    const row = updated[0] ?? user;
+    const row = updated[0];
+    if (!row) {
+      throw new ForbiddenException({
+        code: "ACCOUNT_SCHEDULED_FOR_DELETION",
+        message: "Account is scheduled for deletion. Restore your account to continue.",
+      });
+    }
+
     this.auditLogger.log({
       event: "user.profile_updated",
       userId: user.id,
@@ -93,8 +100,22 @@ export class AccountService {
       });
 
     const row = updated[0];
-    const effectiveDeletedAt = row?.deletedAt ?? deletedAt;
-    const effectivePurgeAfter = row?.purgeAfter ?? purgeAfter;
+    if (!row?.deletedAt || !row.purgeAfter) {
+      // Concurrent DELETE already soft deleted this account; return persisted schedule without re-logging.
+      const existing = await this.dbConn.db
+        .select({
+          deletedAt: schema.users.deletedAt,
+          purgeAfter: schema.users.purgeAfter,
+        })
+        .from(schema.users)
+        .where(sql`${schema.users.id} = ${user.id}`)
+        .limit(1);
+      const persisted = existing[0];
+      return {
+        deletedAt: (persisted?.deletedAt ?? deletedAt).toISOString(),
+        purgeAfter: (persisted?.purgeAfter ?? purgeAfter).toISOString(),
+      };
+    }
 
     this.auditLogger.log({
       event: "user.soft_deleted",
@@ -104,8 +125,8 @@ export class AccountService {
     });
 
     return {
-      deletedAt: effectiveDeletedAt.toISOString(),
-      purgeAfter: effectivePurgeAfter.toISOString(),
+      deletedAt: row.deletedAt.toISOString(),
+      purgeAfter: row.purgeAfter.toISOString(),
     };
   }
 

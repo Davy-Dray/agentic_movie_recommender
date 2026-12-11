@@ -2,15 +2,17 @@ import {
   type CanActivate,
   type ExecutionContext,
   Injectable,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Reflector } from "@nestjs/core";
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, errors as joseErrors, jwtVerify } from "jose";
 import { IS_PUBLIC_KEY } from "../common/decorators/public.decorator";
 import type { AuthenticatedRequest } from "./auth.types";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const BEARER_REGEX = /^bearer\s+(.+)$/i;
 
 @Injectable()
 export class SupabaseJwtGuard implements CanActivate {
@@ -28,7 +30,7 @@ export class SupabaseJwtGuard implements CanActivate {
     }
     const rawUrl = this.configService.get<string>("SUPABASE_URL");
     if (!rawUrl) {
-      throw new UnauthorizedException({
+      throw new ServiceUnavailableException({
         code: "AUTH_NOT_CONFIGURED",
         message: "Authentication service is not configured",
       });
@@ -50,18 +52,12 @@ export class SupabaseJwtGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const authHeader = request.headers.authorization;
-    if (!authHeader?.startsWith("Bearer ")) {
-      throw new UnauthorizedException({
-        code: "MISSING_BEARER_TOKEN",
-        message: "Missing or invalid authorization header",
-      });
-    }
-
-    const token = authHeader.slice("Bearer ".length).trim();
+    const match = authHeader ? BEARER_REGEX.exec(authHeader) : null;
+    const token = match?.[1]?.trim();
     if (!token) {
       throw new UnauthorizedException({
         code: "MISSING_BEARER_TOKEN",
-        message: "Missing bearer token",
+        message: "Missing or invalid authorization header",
       });
     }
 
@@ -86,12 +82,18 @@ export class SupabaseJwtGuard implements CanActivate {
       request.jwtIdentity = { userId: sub, email };
       return true;
     } catch (error) {
-      if (error instanceof UnauthorizedException) {
+      if (error instanceof UnauthorizedException || error instanceof ServiceUnavailableException) {
         throw error;
       }
-      throw new UnauthorizedException({
-        code: "INVALID_TOKEN",
-        message: "Invalid or expired access token",
+      if (error instanceof joseErrors.JOSEError) {
+        throw new UnauthorizedException({
+          code: "INVALID_TOKEN",
+          message: "Invalid or expired access token",
+        });
+      }
+      throw new ServiceUnavailableException({
+        code: "AUTH_VERIFICATION_UNAVAILABLE",
+        message: "Authentication verification is temporarily unavailable",
       });
     }
   }
