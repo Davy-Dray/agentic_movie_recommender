@@ -19,6 +19,7 @@ NestJS v11 backend deployed to Railway (EU West) as two separate processes from 
 | `src/account/` | `/v1/me` REST endpoints (`GET`, `PATCH`, `DELETE`, `POST /restore`) and `WorkerModule` daily `account-purge` BullMQ processor |
 | `src/catalog/` | `CatalogCoreModule` (native `fetch` TMDB client, shared Redis rate limiter, single flight lock, `CatalogRepository`, `CatalogService`), `CatalogHttpModule` (`/v1/genres`, `/v1/movies/*`), `CatalogSyncModule` (`catalog-sync` BullMQ worker), and `seed-catalog.cli.ts` |
 | `src/recommendations/` | `RecommendationsCoreModule` (`FOR UPDATE` trigger serialization, 5/day UTC quota, swipe/feed/job services), `RecommendationsHttpModule` (`/v1/onboarding/*`, `/v1/recommendations/*`, `/v1/jobs/:jobId`), and `RecommendationsWorkerModule` (`@google/genai` `interactions.create` + `recommendation-refresh` BullMQ processor) |
+| `src/imports/` | `ImportsCoreModule` (RFC 4180 Letterboxd CSV parser, `FOR UPDATE` 5/day UTC quota, `ImportsService`), `ImportsHttpModule` (`/v1/imports/letterboxd`, `/v1/imports/letterboxd/latest`, `MulterExceptionFilter`), and `ImportsWorkerModule` (`letterboxd-import` BullMQ processor) |
 | `src/common/audit/audit-logger.service.ts` | Structured redacted `nestjs-pino` security audit logs (`audit: true`) |
 | `src/infrastructure/supabase/supabase-admin.service.ts` | Isolated `SUPABASE_SERVICE_ROLE_KEY` client for `auth.admin.deleteUser()` |
 
@@ -60,5 +61,6 @@ pnpm --filter @movie-app/api seed:catalog
 - [0004. Implement user authentication and account management](../../docs/specs/0004-user-auth-account-management/index.md)
 - [0005. Sync and cache the TMDB movie catalog locally](../../docs/specs/0005-movie-catalog-sync/index.md)
 - [0006. Build swipe onboarding and personalized AI recommendation feed](../../docs/specs/0006-swipe-onboarding-personalized-feed/index.md)
+- [0007. Import Letterboxd ratings CSV into taste profiles and feed](../../docs/specs/0007-letterboxd-csv-import/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

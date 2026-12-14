@@ -1179,6 +1179,170 @@
           "jobs"
         ]
       }
+    },
+    "/v1/imports/letterboxd": {
+      "post": {
+        "operationId": "ImportsController_uploadLetterboxdCsv",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Letterboxd ratings.csv or diary.csv export (max 2 MiB)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LetterboxdImportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a Letterboxd ratings.csv or diary.csv export for async import",
+        "tags": [
+          "imports"
+        ]
+      }
+    },
+    "/v1/imports/letterboxd/latest": {
+      "get": {
+        "operationId": "ImportsController_getLatestImport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestLetterboxdImportResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the user's most recent Letterboxd import job and remaining daily quota",
+        "tags": [
+          "imports"
+        ]
+      }
     }
   },
   "info": {
@@ -2238,6 +2402,30 @@
           "stage"
         ]
       },
+      "LetterboxdImportProgressDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "letterboxd_import"
+            ]
+          },
+          "processedRows": {
+            "type": "number",
+            "example": 40
+          },
+          "totalRows": {
+            "type": "number",
+            "example": 120
+          }
+        },
+        "required": [
+          "type",
+          "processedRows",
+          "totalRows"
+        ]
+      },
       "BackgroundJobResultSummaryDto": {
         "type": "object",
         "properties": {
@@ -2267,6 +2455,35 @@
           "droppedCount"
         ]
       },
+      "LetterboxdImportResultSummaryDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "letterboxd_import"
+            ]
+          },
+          "matchedCount": {
+            "type": "number",
+            "example": 112
+          },
+          "unmatchedCount": {
+            "type": "number",
+            "example": 5
+          },
+          "skippedCount": {
+            "type": "number",
+            "example": 3
+          }
+        },
+        "required": [
+          "type",
+          "matchedCount",
+          "unmatchedCount",
+          "skippedCount"
+        ]
+      },
       "BackgroundJobDto": {
         "type": "object",
         "properties": {
@@ -2292,19 +2509,23 @@
           },
           "progress": {
             "nullable": true,
-            "type": "object",
-            "allOf": [
+            "oneOf": [
               {
                 "$ref": "#/components/schemas/BackgroundJobProgressDto"
+              },
+              {
+                "$ref": "#/components/schemas/LetterboxdImportProgressDto"
               }
             ]
           },
           "resultSummary": {
             "nullable": true,
-            "type": "object",
-            "allOf": [
+            "oneOf": [
               {
                 "$ref": "#/components/schemas/BackgroundJobResultSummaryDto"
+              },
+              {
+                "$ref": "#/components/schemas/LetterboxdImportResultSummaryDto"
               }
             ]
           },
@@ -2413,6 +2634,60 @@
           "jobId",
           "status",
           "refreshesRemainingToday"
+        ]
+      },
+      "LetterboxdImportResponseDto": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "importsRemainingToday": {
+            "type": "number",
+            "example": 4
+          }
+        },
+        "required": [
+          "jobId",
+          "status",
+          "importsRemainingToday"
+        ]
+      },
+      "LatestLetterboxdImportResponseDto": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BackgroundJobDto"
+              }
+            ]
+          },
+          "importsRemainingToday": {
+            "type": "number",
+            "example": 4
+          },
+          "dailyImportLimit": {
+            "type": "number",
+            "example": 5
+          }
+        },
+        "required": [
+          "job",
+          "importsRemainingToday",
+          "dailyImportLimit"
         ]
       }
     }

@@ -7,6 +7,7 @@ import { AccountModule } from "./account/account.module";
 import { AuthModule } from "./auth/auth.module";
 import { CatalogHttpModule } from "./catalog/catalog-http.module";
 import { HealthModule } from "./health/health.module";
+import { ImportsHttpModule } from "./imports/imports-http.module";
 import { DatabaseModule } from "./infrastructure/database/database.module";
 import { REDIS_BULLMQ_CLIENT, RedisModule } from "./infrastructure/redis/redis.module";
 import { RecommendationsHttpModule } from "./recommendations/recommendations-http.module";
@@ -45,6 +46,7 @@ import { RecommendationsHttpModule } from "./recommendations/recommendations-htt
     AccountModule,
     CatalogHttpModule,
     RecommendationsHttpModule,
+    ImportsHttpModule,
   ],
 })
 export class ApiModule {}

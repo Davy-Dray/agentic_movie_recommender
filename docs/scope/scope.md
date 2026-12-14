@@ -18,7 +18,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 5 | User authentication and account management | Slice 1 | done |
 | 6 | Movie catalog sync and local cache | Slice 1 | done |
 | 7 | Swipe onboarding and personalized feed | Slice 1 | done |
-| 8 | Letterboxd CSV import | Slice 2 | planned |
+| 8 | Letterboxd CSV import | Slice 2 | done |
 | 9 | Watchlist, watched, and dismiss actions | Slice 3 | planned |
 | 10 | Movie detail page | Slice 4 | planned |
 | 11 | Vibe search | Slice 5 | planned |
@@ -116,10 +116,18 @@ The first working end to end thread of the product: a signed in user swipes thro
 
 ## Slice 2: Letterboxd import
 
-### 8. Letterboxd CSV import · needs a decision
+### 8. Letterboxd CSV import · done
+spec [0007](../specs/0007-letterboxd-csv-import/index.md) · code in `apps/api/src/imports/`, `apps/api/src/recommendations/`, `apps/web/src/components/imports/`, `apps/web/src/app/onboarding/`, `apps/web/src/app/account/`
 Let users upload their Letterboxd ratings CSV file during onboarding or later, match films against the movie catalog, and refresh their personalized feed from their full watch history.
 **Done when:** uploading a valid Letterboxd CSV imports ratings into the user's taste profile, reports matched and unmatched rows clearly, rejects malformed files safely, and updates feed recommendations.
-- [ ] Design it (spec): `/architect letterboxd csv import`
+- [x] Design it (spec): `/architect letterboxd csv import`
+- [x] Build it: `/develop letterboxd csv import`
+  - [x] Build zero dependency RFC 4180 Letterboxd CSV parser, `ImportsCoreModule`, and extended `oneOf` `BackgroundJobDto` plus `JobsService` (`AC-1`, `AC-2`, `AC-4`, `AC-6`)
+  - [x] Build `ImportsHttpModule` (`POST /v1/imports/letterboxd` with Multer error code filter, `GET /v1/imports/letterboxd/latest`), wire `openapi.ts`, and regenerate `packages/api-client` (`AC-1`, `AC-6`, `AC-8`)
+  - [x] Build `LetterboxdImportProcessor` and `ImportsWorkerModule` on BullMQ `letterboxd-import` with batch resolution, `user_taste_signals`/`user_movies` upserts, and post import feed refresh (`AC-2`, `AC-3`, `AC-4`, `AC-5`)
+  - [x] Build reusable `LetterboxdImportCard` in `apps/web` and mount it on `/onboarding` and `/account` (`AC-6`, `AC-7`)
+- [x] Verify it: `/check verify letterboxd csv import`
+- [x] Test it: `/test letterboxd csv import`
 
 ## Slice 3: Watchlist and feedback actions
 

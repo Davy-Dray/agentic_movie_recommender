@@ -278,6 +278,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/imports/letterboxd": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a Letterboxd ratings.csv or diary.csv export for async import */
+        post: operations["ImportsController_uploadLetterboxdCsv"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/imports/letterboxd/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the user's most recent Letterboxd import job and remaining daily quota */
+        get: operations["ImportsController_getLatestImport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -624,6 +658,14 @@ export interface components {
             /** @enum {string} */
             stage: "profiling" | "generating" | "resolving" | "saving";
         };
+        LetterboxdImportProgressDto: {
+            /** @enum {string} */
+            type: "letterboxd_import";
+            /** @example 40 */
+            processedRows: number;
+            /** @example 120 */
+            totalRows: number;
+        };
         BackgroundJobResultSummaryDto: {
             /** @enum {string} */
             type: "recommendation_refresh";
@@ -634,6 +676,16 @@ export interface components {
             /** @example 7 */
             droppedCount: number;
         };
+        LetterboxdImportResultSummaryDto: {
+            /** @enum {string} */
+            type: "letterboxd_import";
+            /** @example 112 */
+            matchedCount: number;
+            /** @example 5 */
+            unmatchedCount: number;
+            /** @example 3 */
+            skippedCount: number;
+        };
         BackgroundJobDto: {
             /** Format: uuid */
             id: string;
@@ -641,8 +693,8 @@ export interface components {
             type: "letterboxd_import" | "recommendation_refresh";
             /** @enum {string} */
             status: "queued" | "running" | "completed" | "failed";
-            progress: components["schemas"]["BackgroundJobProgressDto"] | null;
-            resultSummary: components["schemas"]["BackgroundJobResultSummaryDto"] | null;
+            progress: (components["schemas"]["BackgroundJobProgressDto"] | components["schemas"]["LetterboxdImportProgressDto"]) | null;
+            resultSummary: (components["schemas"]["BackgroundJobResultSummaryDto"] | components["schemas"]["LetterboxdImportResultSummaryDto"]) | null;
             errorMessage: string | null;
             /** Format: date-time */
             createdAt: string;
@@ -669,6 +721,21 @@ export interface components {
             status: "queued" | "running" | "completed" | "failed";
             /** @example 4 */
             refreshesRemainingToday: number;
+        };
+        LetterboxdImportResponseDto: {
+            /** Format: uuid */
+            jobId: string;
+            /** @enum {string} */
+            status: "queued" | "running" | "completed" | "failed";
+            /** @example 4 */
+            importsRemainingToday: number;
+        };
+        LatestLetterboxdImportResponseDto: {
+            job: components["schemas"]["BackgroundJobDto"] | null;
+            /** @example 4 */
+            importsRemainingToday: number;
+            /** @example 5 */
+            dailyImportLimit: number;
         };
     };
     responses: never;
@@ -1511,6 +1578,126 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ImportsController_uploadLetterboxdCsv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Letterboxd ratings.csv or diary.csv export (max 2 MiB)
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LetterboxdImportResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ImportsController_getLatestImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LatestLetterboxdImportResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

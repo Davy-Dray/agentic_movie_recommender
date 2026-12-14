@@ -1,4 +1,4 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiExtraModels, ApiProperty, getSchemaPath } from "@nestjs/swagger";
 import { IsIn, IsUUID } from "class-validator";
 import { GenreDto } from "../catalog/catalog.dto";
 
@@ -211,6 +211,17 @@ export class BackgroundJobProgressDto {
   stage!: "profiling" | "generating" | "resolving" | "saving";
 }
 
+export class LetterboxdImportProgressDto {
+  @ApiProperty({ enum: ["letterboxd_import"] })
+  type!: "letterboxd_import";
+
+  @ApiProperty({ example: 40 })
+  processedRows!: number;
+
+  @ApiProperty({ example: 120 })
+  totalRows!: number;
+}
+
 export class BackgroundJobResultSummaryDto {
   @ApiProperty({ enum: ["recommendation_refresh"] })
   type!: "recommendation_refresh";
@@ -225,6 +236,31 @@ export class BackgroundJobResultSummaryDto {
   droppedCount!: number;
 }
 
+export class LetterboxdImportResultSummaryDto {
+  @ApiProperty({ enum: ["letterboxd_import"] })
+  type!: "letterboxd_import";
+
+  @ApiProperty({ example: 112 })
+  matchedCount!: number;
+
+  @ApiProperty({ example: 5 })
+  unmatchedCount!: number;
+
+  @ApiProperty({ example: 3 })
+  skippedCount!: number;
+}
+
+export type AnyBackgroundJobProgressDto = BackgroundJobProgressDto | LetterboxdImportProgressDto;
+export type AnyBackgroundJobResultSummaryDto =
+  | BackgroundJobResultSummaryDto
+  | LetterboxdImportResultSummaryDto;
+
+@ApiExtraModels(
+  BackgroundJobProgressDto,
+  LetterboxdImportProgressDto,
+  BackgroundJobResultSummaryDto,
+  LetterboxdImportResultSummaryDto,
+)
 export class BackgroundJobDto {
   @ApiProperty({ format: "uuid" })
   id!: string;
@@ -235,11 +271,23 @@ export class BackgroundJobDto {
   @ApiProperty({ enum: ["queued", "running", "completed", "failed"] })
   status!: "queued" | "running" | "completed" | "failed";
 
-  @ApiProperty({ type: BackgroundJobProgressDto, nullable: true })
-  progress!: BackgroundJobProgressDto | null;
+  @ApiProperty({
+    oneOf: [
+      { $ref: getSchemaPath(BackgroundJobProgressDto) },
+      { $ref: getSchemaPath(LetterboxdImportProgressDto) },
+    ],
+    nullable: true,
+  })
+  progress!: AnyBackgroundJobProgressDto | null;
 
-  @ApiProperty({ type: BackgroundJobResultSummaryDto, nullable: true })
-  resultSummary!: BackgroundJobResultSummaryDto | null;
+  @ApiProperty({
+    oneOf: [
+      { $ref: getSchemaPath(BackgroundJobResultSummaryDto) },
+      { $ref: getSchemaPath(LetterboxdImportResultSummaryDto) },
+    ],
+    nullable: true,
+  })
+  resultSummary!: AnyBackgroundJobResultSummaryDto | null;
 
   @ApiProperty({ type: String, nullable: true })
   errorMessage!: string | null;

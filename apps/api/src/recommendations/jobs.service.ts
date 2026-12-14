@@ -1,9 +1,9 @@
 import type { BackgroundJob } from "@movie-app/db";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import type {
+  AnyBackgroundJobProgressDto,
+  AnyBackgroundJobResultSummaryDto,
   BackgroundJobDto,
-  BackgroundJobProgressDto,
-  BackgroundJobResultSummaryDto,
 } from "./recommendations.dto";
 import { RecommendationsRepository } from "./recommendations.repository";
 
@@ -24,13 +24,17 @@ export class JobsService {
 }
 
 export function toBackgroundJobDto(job: BackgroundJob): BackgroundJobDto {
-  const progress =
-    job.progress && job.progress.type === "recommendation_refresh"
-      ? (job.progress as BackgroundJobProgressDto)
+  const progress: AnyBackgroundJobProgressDto | null =
+    job.progress &&
+    (job.progress.type === "recommendation_refresh" || job.progress.type === "letterboxd_import")
+      ? job.progress
       : null;
-  const resultSummary =
-    job.resultSummary && job.resultSummary.type === "recommendation_refresh"
-      ? (job.resultSummary as BackgroundJobResultSummaryDto)
+
+  const resultSummary: AnyBackgroundJobResultSummaryDto | null =
+    job.resultSummary &&
+    (job.resultSummary.type === "recommendation_refresh" ||
+      job.resultSummary.type === "letterboxd_import")
+      ? job.resultSummary
       : null;
 
   return {

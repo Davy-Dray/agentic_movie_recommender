@@ -13,11 +13,19 @@ import { MoviesController } from "./catalog/movies.controller";
 import { ErrorResponseDto } from "./common/dto/error-response.dto";
 import { HealthController } from "./health/health.controller";
 import { HealthService } from "./health/health.service";
+import { ImportsController } from "./imports/imports.controller";
+import { ImportsService } from "./imports/imports.service";
 import { JobsController } from "./recommendations/jobs.controller";
 import { JobsService } from "./recommendations/jobs.service";
 import { OnboardingController } from "./recommendations/onboarding.controller";
 import { OnboardingService } from "./recommendations/onboarding.service";
 import { RecommendationsController } from "./recommendations/recommendations.controller";
+import {
+  BackgroundJobProgressDto,
+  BackgroundJobResultSummaryDto,
+  LetterboxdImportProgressDto,
+  LetterboxdImportResultSummaryDto,
+} from "./recommendations/recommendations.dto";
 import { RecommendationsService } from "./recommendations/recommendations.service";
 
 /**
@@ -34,6 +42,7 @@ import { RecommendationsService } from "./recommendations/recommendations.servic
     OnboardingController,
     RecommendationsController,
     JobsController,
+    ImportsController,
   ],
   providers: [
     {
@@ -60,6 +69,10 @@ import { RecommendationsService } from "./recommendations/recommendations.servic
       provide: JobsService,
       useValue: {},
     },
+    {
+      provide: ImportsService,
+      useValue: {},
+    },
   ],
 })
 class OpenApiModule {}
@@ -75,7 +88,13 @@ async function generateOpenApi(): Promise<void> {
     .build();
 
   const document = SwaggerModule.createDocument(app, config, {
-    extraModels: [ErrorResponseDto],
+    extraModels: [
+      ErrorResponseDto,
+      BackgroundJobProgressDto,
+      LetterboxdImportProgressDto,
+      BackgroundJobResultSummaryDto,
+      LetterboxdImportResultSummaryDto,
+    ],
   });
 
   const outputPath = resolve(__dirname, "..", "openapi.json");
