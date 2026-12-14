@@ -258,6 +258,7 @@ export function WatchlistView() {
                     runtimeMinutes={item.movie.runtimeMinutes}
                     posterPath={item.movie.posterPath}
                     reason={null}
+                    href={`/movies/${item.movie.slug}`}
                     status={item.status}
                     disabled={isMoviePending(item.movie.id)}
                     onStatusChange={(nextStatus) => {

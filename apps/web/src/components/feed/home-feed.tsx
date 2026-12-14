@@ -238,16 +238,19 @@ export function HomeFeed() {
             </p>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
               {previewMovies.map((movie) => (
-                <div
+                <Link
                   key={movie.id}
-                  className="overflow-hidden rounded-xl border border-border-subtle bg-surface"
+                  href={`/movies/${movie.slug}`}
+                  prefetch={false}
+                  aria-label={`View details for ${movie.title}`}
+                  className="block overflow-hidden rounded-xl border border-border-subtle bg-surface transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <PosterImage
                     posterPath={movie.posterPath}
                     title={movie.title}
                     releaseYear={movie.releaseYear}
                   />
-                </div>
+                </Link>
               ))}
             </div>
           </div>
@@ -366,6 +369,7 @@ export function HomeFeed() {
               runtimeMinutes={item.movie.runtimeMinutes}
               posterPath={item.movie.posterPath}
               reason={item.reason}
+              href={`/movies/${item.movie.slug}`}
               status={item.libraryStatus}
               disabled={isMoviePending(item.movie.id)}
               onStatusChange={(nextStatus) => {

@@ -18,6 +18,7 @@ import { ErrorResponseDto } from "../common/dto/error-response.dto";
 import {
   LibraryMoviesResponseDto,
   ListLibraryMoviesQueryDto,
+  MovieLibraryStateResponseDto,
   RemoveLibraryMovieResponseDto,
   UpsertLibraryMovieDto,
   UpsertLibraryMovieResponseDto,
@@ -45,6 +46,23 @@ export class LibraryController {
     @Query() query: ListLibraryMoviesQueryDto,
   ): Promise<LibraryMoviesResponseDto> {
     return this.libraryService.listMovies(user.id, query);
+  }
+
+  @Get(":movieId")
+  @ApiOperation({
+    summary: "Get the signed in user's library status and active AI pick reason for a movie",
+  })
+  @ApiParam({ name: "movieId", format: "uuid" })
+  @ApiOkResponse({ type: MovieLibraryStateResponseDto })
+  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiUnauthorizedResponse({ type: ErrorResponseDto })
+  @ApiForbiddenResponse({ type: ErrorResponseDto })
+  @ApiTooManyRequestsResponse({ type: ErrorResponseDto })
+  getMovieState(
+    @CurrentUser() user: User,
+    @Param("movieId", new ParseUUIDPipe()) movieId: string,
+  ): Promise<MovieLibraryStateResponseDto> {
+    return this.libraryService.getMovieState(user.id, movieId);
   }
 
   @Put(":movieId")

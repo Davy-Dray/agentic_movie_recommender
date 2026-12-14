@@ -21,25 +21,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAuthedApiClient } from "@/lib/api";
+import { SUPPORTED_REGIONS } from "@/lib/regions";
 
-const REGION_OPTIONS = [
-  { code: "US", label: "United States (US)" },
-  { code: "DE", label: "Germany (DE)" },
-  { code: "GB", label: "United Kingdom (GB)" },
-  { code: "CA", label: "Canada (CA)" },
-  { code: "FR", label: "France (FR)" },
-  { code: "NL", label: "Netherlands (NL)" },
-  { code: "ES", label: "Spain (ES)" },
-  { code: "IT", label: "Italy (IT)" },
-  { code: "AU", label: "Australia (AU)" },
-  { code: "JP", label: "Japan (JP)" },
-  { code: "KR", label: "South Korea (KR)" },
-  { code: "BR", label: "Brazil (BR)" },
-  { code: "IN", label: "India (IN)" },
-  { code: "SE", label: "Sweden (SE)" },
-  { code: "CH", label: "Switzerland (CH)" },
-  { code: "AT", label: "Austria (AT)" },
-] as const;
+const REGION_OPTIONS = SUPPORTED_REGIONS;
 
 export function AccountSettings() {
   const router = useRouter();

@@ -96,6 +96,39 @@ export class LibraryRepository {
       .where(and(eq(schema.userMovies.userId, userId), eq(schema.userMovies.movieId, movieId)));
   }
 
+  async getUserMovieState(
+    userId: string,
+    movieId: string,
+  ): Promise<{
+    movieId: string;
+    status: LibraryStatus | null;
+    recommendationReason: string | null;
+  }> {
+    const [[libraryRow], [recRow]] = await Promise.all([
+      this.dbConn.db
+        .select({ status: schema.userMovies.status })
+        .from(schema.userMovies)
+        .where(and(eq(schema.userMovies.userId, userId), eq(schema.userMovies.movieId, movieId)))
+        .limit(1),
+      this.dbConn.db
+        .select({ reason: schema.userRecommendations.reason })
+        .from(schema.userRecommendations)
+        .where(
+          and(
+            eq(schema.userRecommendations.userId, userId),
+            eq(schema.userRecommendations.movieId, movieId),
+          ),
+        )
+        .limit(1),
+    ]);
+
+    return {
+      movieId,
+      status: libraryRow?.status ?? null,
+      recommendationReason: recRow?.reason ?? null,
+    };
+  }
+
   async listUserMovies(
     userId: string,
     params: {

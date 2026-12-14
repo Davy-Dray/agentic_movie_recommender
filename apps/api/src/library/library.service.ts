@@ -4,6 +4,7 @@ import {
   DEFAULT_LIBRARY_LIMIT,
   type LibraryMoviesResponseDto,
   type ListLibraryMoviesQueryDto,
+  type MovieLibraryStateResponseDto,
   type RemoveLibraryMovieResponseDto,
   type UpsertLibraryMovieDto,
   type UpsertLibraryMovieResponseDto,
@@ -81,5 +82,9 @@ export class LibraryService {
       movieId,
       status: null,
     };
+  }
+
+  async getMovieState(userId: string, movieId: string): Promise<MovieLibraryStateResponseDto> {
+    return this.repo.getUserMovieState(userId, movieId);
   }
 }

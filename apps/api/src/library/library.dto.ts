@@ -131,3 +131,14 @@ export class RemoveLibraryMovieResponseDto {
   @ApiProperty({ type: String, nullable: true, example: null })
   status!: null;
 }
+
+export class MovieLibraryStateResponseDto {
+  @ApiProperty({ format: "uuid" })
+  movieId!: string;
+
+  @ApiProperty({ enum: LIBRARY_STATUSES, nullable: true, example: null })
+  status!: LibraryStatus | null;
+
+  @ApiProperty({ type: String, nullable: true, example: null })
+  recommendationReason!: string | null;
+}

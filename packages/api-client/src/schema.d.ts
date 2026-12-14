@@ -336,7 +336,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Get the signed in user's library status and active AI pick reason for a movie */
+        get: operations["LibraryController_getMovieState"];
         /** Set a movie's library status (watchlist, watched, or dismissed) */
         put: operations["LibraryController_upsertMovie"];
         post?: never;
@@ -809,6 +810,17 @@ export interface components {
             nextOffset: number | null;
             /** @example https://image.tmdb.org/t/p/ */
             imageBaseUrl: string;
+        };
+        MovieLibraryStateResponseDto: {
+            /** Format: uuid */
+            movieId: string;
+            /**
+             * @example null
+             * @enum {string|null}
+             */
+            status: "watchlist" | "watched" | "dismissed" | null;
+            /** @example null */
+            recommendationReason: string | null;
         };
         UpsertLibraryMovieDto: {
             /** @enum {string} */
@@ -1828,6 +1840,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LibraryMoviesResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    LibraryController_getMovieState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                movieId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieLibraryStateResponseDto"];
                 };
             };
             400: {

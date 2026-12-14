@@ -1465,6 +1465,81 @@
       }
     },
     "/v1/library/movies/{movieId}": {
+      "get": {
+        "operationId": "LibraryController_getMovieState",
+        "parameters": [
+          {
+            "name": "movieId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieLibraryStateResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the signed in user's library status and active AI pick reason for a movie",
+        "tags": [
+          "library"
+        ]
+      },
       "put": {
         "operationId": "LibraryController_upsertMovie",
         "parameters": [
@@ -3090,6 +3165,35 @@
           "hasMore",
           "nextOffset",
           "imageBaseUrl"
+        ]
+      },
+      "MovieLibraryStateResponseDto": {
+        "type": "object",
+        "properties": {
+          "movieId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "nullable": true,
+            "enum": [
+              "watchlist",
+              "watched",
+              "dismissed"
+            ],
+            "type": "string",
+            "example": null
+          },
+          "recommendationReason": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "movieId",
+          "status",
+          "recommendationReason"
         ]
       },
       "UpsertLibraryMovieDto": {

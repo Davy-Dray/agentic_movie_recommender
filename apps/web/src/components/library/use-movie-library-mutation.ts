@@ -10,10 +10,12 @@ import { getAuthedApiClient } from "@/lib/api";
 export type LibraryStatus = components["schemas"]["LibraryMovieItemDto"]["status"];
 export type LibraryMovieItem = components["schemas"]["LibraryMovieItemDto"];
 export type LibraryMoviesPage = components["schemas"]["LibraryMoviesResponseDto"];
+export type MovieLibraryState = components["schemas"]["MovieLibraryStateResponseDto"];
 export type RecommendationsFeedData = components["schemas"]["RecommendationsFeedResponseDto"];
 export type RecommendationItem = components["schemas"]["RecommendationItemDto"];
 
 export const LIBRARY_QUERY_ROOT = "library";
+export const LIBRARY_MOVIE_QUERY_ROOT = "library-movie";
 
 export function libraryQueryKey(
   userId: string | undefined,
@@ -21,6 +23,10 @@ export function libraryQueryKey(
   sort: "recent" | "title" | "year",
 ) {
   return [LIBRARY_QUERY_ROOT, userId, status, sort] as const;
+}
+
+export function libraryMovieQueryKey(userId: string | undefined, movieId: string) {
+  return [LIBRARY_MOVIE_QUERY_ROOT, userId, movieId] as const;
 }
 
 function extractApiError(error: unknown, fallback: string): string {
@@ -153,6 +159,12 @@ export function useMovieLibraryMutation(userId: string | undefined) {
           pages: updatedPages,
         });
       }
+
+      // 3. Single movie detail state patch
+      queryClient.setQueryData<MovieLibraryState | undefined>(
+        libraryMovieQueryKey(userId, movieId),
+        (prev) => (prev ? { ...prev, status: nextStatus } : prev),
+      );
     },
     [queryClient, userId],
   );
@@ -196,6 +208,7 @@ export function useMovieLibraryMutation(userId: string | undefined) {
 
         void queryClient.invalidateQueries({ queryKey: ["recommendations", userId] });
         void queryClient.invalidateQueries({ queryKey: [LIBRARY_QUERY_ROOT, userId] });
+        void queryClient.invalidateQueries({ queryKey: libraryMovieQueryKey(userId, movieId) });
 
         const message = buildSuccessMessage(title, previousStatus, nextStatus);
         if (showUndoToast) {
@@ -218,9 +231,15 @@ export function useMovieLibraryMutation(userId: string | undefined) {
         }
       } catch (err) {
         setMoviePending(movieId, false);
-        // Reconcile from server instead of restoring a whole list snapshot that could clobber concurrent clicks
+        // Roll back the single movie detail state immediately before reconciling from server
+        queryClient.setQueryData<MovieLibraryState | undefined>(
+          libraryMovieQueryKey(userId, movieId),
+          (prev) => (prev ? { ...prev, status: previousStatus } : prev),
+        );
+        // Reconcile list caches from server instead of restoring a whole list snapshot
         void queryClient.invalidateQueries({ queryKey: ["recommendations", userId] });
         void queryClient.invalidateQueries({ queryKey: [LIBRARY_QUERY_ROOT, userId] });
+        void queryClient.invalidateQueries({ queryKey: libraryMovieQueryKey(userId, movieId) });
         toast.error(err instanceof Error ? err.message : "Could not update movie status");
       }
     },

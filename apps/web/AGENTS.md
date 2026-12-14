@@ -12,13 +12,14 @@ Next.js 15 App Router web frontend deployed to Vercel (`fra1`). Handles public S
 | `src/app/globals.css` | Warm Cinema Editorial dark/light semantic tokens, `@custom-variant dark`, `tw-animate-css`, and shadcn variable aliases |
 | `src/components/ui/` | Accessible shadcn/ui Radix primitives (`Button`, `Input`, `Badge`, `Skeleton`, `Tabs`, `Dialog`, `Sheet`, `Toaster`) |
 | `src/components/layout/app-shell.tsx` | Responsive `AppShell` (skip link, desktop top navbar, mobile top bar with `ThemeToggle`, sticky mobile bottom tab bar) |
-| `src/components/movie/` | `PosterImage` (Next.js `<Image unoptimized fill />` + typographic fallback) and `MovieCard` / `MovieCardSkeleton` |
+| `src/components/movie/` | `PosterImage` (Next.js `<Image unoptimized fill />` + typographic fallback), `MovieCard` / `MovieCardSkeleton`, and `MovieDetailView` / `MovieDetailError` mounted at `/movies/[slug]` |
 | `src/components/feedback/` | `EmptyState` and `ErrorState` (`role="alert"`) |
 | `src/middleware.ts` | Refreshes Supabase SSR auth cookies via `getUser()`, protects private routes (`/account`, `/watchlist`, `/vibe`, `/onboarding`), and copies cookies on redirect |
 | `src/app/auth/callback/route.ts` | OAuth and PKCE password reset code exchange (`exchangeCodeForSession`) with validated `next` redirect and `/sign-in?authError=callback` fallback |
 | `src/app/auth/confirm/route.ts` | Email OTP verification (`verifyOtp`) with validated `next` redirect and `/sign-in?authError=confirm` fallback |
 | `src/lib/auth/safe-redirect.ts` | Same origin redirect validation blocking protocol relative paths, backslashes, and control characters |
 | `src/lib/api.ts` | `getPublicApiClient()` and `getAuthedApiClient()` (`@movie-app/api-client`) helpers |
+| `src/lib/regions.ts` | Shared `SUPPORTED_REGIONS` ISO country list reused by `/account` and `/movies/[slug]` |
 | `src/components/auth/` | `useSupabaseUser`, `meQueryKey`, `AuthCard`, `EmailVerificationBanner`, and `AccountScheduledForDeletion` recovery gate |
 | `src/components/onboarding/` | `SwipeDeck` interactive starter deck (native Pointer Events, WCAG AA buttons, keyboard shortcuts, Undo, skip reset) mounted at `/onboarding` |
 | `src/components/feed/` | `HomeFeed` (signed out editorial hero + 8 poster preview, onboarding redirect, `MovieCard` grid with 2 line AI reasons, 2s job polling) mounted at `/` |
@@ -63,5 +64,6 @@ pnpm --filter @movie-app/web typecheck
 - [0006. Build swipe onboarding and personalized AI recommendation feed](../../docs/specs/0006-swipe-onboarding-personalized-feed/index.md)
 - [0007. Import Letterboxd ratings CSV into taste profiles and feed](../../docs/specs/0007-letterboxd-csv-import/index.md)
 - [0008. Watchlist, watched, and dismiss actions](../../docs/specs/0008-watchlist-watched-dismiss-actions/index.md)
+- [0009. Movie detail page](../../docs/specs/0009-movie-detail-page/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

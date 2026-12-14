@@ -20,7 +20,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 7 | Swipe onboarding and personalized feed | Slice 1 | done |
 | 8 | Letterboxd CSV import | Slice 2 | done |
 | 9 | Watchlist, watched, and dismiss actions | Slice 3 | done |
-| 10 | Movie detail page | Slice 4 | planned |
+| 10 | Movie detail page | Slice 4 | done |
 | 11 | Vibe search | Slice 5 | planned |
 | 12 | Shareable vibe and watchlist links | Slice 6 | planned |
 | 13 | Public SEO movie and curated vibe pages | Slice 6 | planned |
@@ -146,10 +146,18 @@ Let signed in users save recommended movies to a personal watchlist, mark films 
 
 ## Slice 4: Movie detail view
 
-### 10. Movie detail page
+### 10. Movie detail page · done
+spec [0009](../specs/0009-movie-detail-page/index.md) · code in `apps/api/src/library/`, `apps/web/src/app/movies/[slug]/`, `apps/web/src/components/movie/`, `apps/web/src/lib/regions.ts`
 Give users enough context on any movie to decide whether to watch it tonight: synopsis, cast, runtime, release year, streaming availability, and quick watchlist or watched controls.
 **Done when:** clicking any movie card opens its detail view with cached metadata and streaming info, supports keyboard navigation, and lets signed in users update watchlist or watched status in place.
-- [ ] Build it: `/develop movie detail page`
+- [x] Design it (spec): `/architect movie detail page`
+- [x] Build it: `/develop movie detail page`
+  - [x] Add `GET /v1/library/movies/:movieId` (`MovieLibraryStateResponseDto`) and regenerate `packages/api-client` (`AC-1`, `AC-7`)
+  - [x] Extract shared `SUPPORTED_REGIONS` helper and extend `useMovieLibraryMutation` with `["library-movie", userId, movieId]` cache sync and `previousStatus` rollback (`AC-4`, `AC-5`)
+  - [x] Build `/movies/[slug]` Server Component (`page.tsx`, `not-found.tsx`, cached SSR loader) and `MovieDetailView` client island with hero, AI reason callout, regional "Where to watch" switcher, cast grid, and accessible action bar (`AC-2`, `AC-3`, `AC-4`, `AC-5`)
+  - [x] Wire `href` links to `/movies/[slug]` on `HomeFeed` (including `prefetch={false}` preview posters) and `WatchlistView` and add visible focus ring on `MovieCard` (`AC-6`)
+- [x] Verify it: `/check verify movie detail page`
+- [x] Test it: `/test movie detail page`
 
 ## Slice 5: Vibe search
 
