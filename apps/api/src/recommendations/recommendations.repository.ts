@@ -60,6 +60,7 @@ export interface HydratedRecommendationRow {
   generatedAt: Date;
   movie: Movie;
   genres: Genre[];
+  libraryStatus: "watchlist" | null;
 }
 
 export interface UserTastePromptItem {
@@ -74,6 +75,7 @@ export interface WorkerTasteContext {
   region: string;
   liked: UserTastePromptItem[];
   disliked: UserTastePromptItem[];
+  dismissed: UserTastePromptItem[];
   excludedMovieIds: Set<string>;
   excludedTitles: string[];
 }
@@ -448,6 +450,7 @@ export class RecommendationsRepository {
 
   async getFeedState(userId: string): Promise<{
     items: HydratedRecommendationRow[];
+    totalGeneratedCount: number;
     activeJob: BackgroundJob | null;
     latestFailedJob: BackgroundJob | null;
     refreshesRemainingToday: number;
@@ -461,9 +464,17 @@ export class RecommendationsRepository {
         .select({
           rec: schema.userRecommendations,
           movie: schema.movies,
+          libraryStatus: schema.userMovies.status,
         })
         .from(schema.userRecommendations)
         .innerJoin(schema.movies, eq(schema.userRecommendations.movieId, schema.movies.id))
+        .leftJoin(
+          schema.userMovies,
+          and(
+            eq(schema.userMovies.userId, userId),
+            eq(schema.userMovies.movieId, schema.userRecommendations.movieId),
+          ),
+        )
         .where(eq(schema.userRecommendations.userId, userId))
         .orderBy(asc(schema.userRecommendations.rank)),
       this.dbConn.db
@@ -488,9 +499,14 @@ export class RecommendationsRepository {
         ),
     ]);
 
+    const totalGeneratedCount = recRows.length;
+    const visibleRecRows = recRows.filter(
+      (row) => row.libraryStatus !== "watched" && row.libraryStatus !== "dismissed",
+    );
+
     let genresByMovieId = new Map<string, Genre[]>();
-    if (recRows.length > 0) {
-      const movieIds = recRows.map((r) => r.movie.id);
+    if (visibleRecRows.length > 0) {
+      const movieIds = visibleRecRows.map((r) => r.movie.id);
       const joinRows = await this.dbConn.db
         .select({
           movieId: schema.movieGenres.movieId,
@@ -512,13 +528,14 @@ export class RecommendationsRepository {
       }
     }
 
-    const items: HydratedRecommendationRow[] = recRows.map((row) => ({
+    const items: HydratedRecommendationRow[] = visibleRecRows.map((row) => ({
       id: row.rec.id,
       rank: row.rec.rank,
       reason: row.rec.reason,
       generatedAt: row.rec.generatedAt,
       movie: row.movie,
       genres: genresByMovieId.get(row.movie.id) ?? [],
+      libraryStatus: row.libraryStatus === "watchlist" ? "watchlist" : null,
     }));
 
     const activeJob =
@@ -530,7 +547,7 @@ export class RecommendationsRepository {
 
     const latestJob = recentJobs[0] ?? null;
     const latestFailedJob =
-      items.length === 0 &&
+      totalGeneratedCount === 0 &&
       !activeJob &&
       latestJob &&
       latestJob.status === "failed" &&
@@ -542,6 +559,7 @@ export class RecommendationsRepository {
 
     return {
       items,
+      totalGeneratedCount,
       activeJob,
       latestFailedJob,
       refreshesRemainingToday: Math.max(0, DAILY_REFRESH_LIMIT - usedToday),
@@ -578,24 +596,37 @@ export class RecommendationsRepository {
         .select({
           movieId: schema.userMovies.movieId,
           status: schema.userMovies.status,
+          updatedAt: schema.userMovies.updatedAt,
           title: schema.movies.title,
           releaseYear: schema.movies.releaseYear,
+          credits: schema.movies.credits,
         })
         .from(schema.userMovies)
         .innerJoin(schema.movies, eq(schema.userMovies.movieId, schema.movies.id))
         .where(
           sql`${schema.userMovies.userId} = ${userId} AND ${schema.userMovies.status} IN ('watched', 'dismissed')`,
-        ),
+        )
+        .orderBy(desc(schema.userMovies.updatedAt)),
     ]);
 
     const excludedMovieIds = new Set<string>();
     const excludedTitleSet = new Set<string>();
+    const dismissedMovieIds = new Set<string>();
+    const dismissedRows: typeof libraryRows = [];
 
-    for (const row of signals) {
+    // Prioritize libraryRows (dismissed + recent watched) ahead of older taste signals
+    // so large imports never truncate dismissed films from the 120 title exclusion slice.
+    for (const row of libraryRows) {
       excludedMovieIds.add(row.movieId);
       excludedTitleSet.add(row.releaseYear ? `${row.title} (${row.releaseYear})` : row.title);
+      if (row.status === "dismissed") {
+        dismissedMovieIds.add(row.movieId);
+        if (dismissedRows.length < 15) {
+          dismissedRows.push(row);
+        }
+      }
     }
-    for (const row of libraryRows) {
+    for (const row of signals) {
       excludedMovieIds.add(row.movieId);
       excludedTitleSet.add(row.releaseYear ? `${row.title} (${row.releaseYear})` : row.title);
     }
@@ -615,9 +646,11 @@ export class RecommendationsRepository {
       .filter((s) => s.sentiment === "like" || s.sentiment === "dislike" || s.rating !== null)
       .slice(0, MAX_TASTE_SIGNALS_IN_PROMPT);
 
-    const signalMovieIds = activeSignals.map((s) => s.movieId);
+    const movieIdsToHydrate = [
+      ...new Set([...activeSignals.map((s) => s.movieId), ...dismissedRows.map((d) => d.movieId)]),
+    ];
     const genreMap = new Map<string, string[]>();
-    if (signalMovieIds.length > 0) {
+    if (movieIdsToHydrate.length > 0) {
       const genreRows = await this.dbConn.db
         .select({
           movieId: schema.movieGenres.movieId,
@@ -625,7 +658,7 @@ export class RecommendationsRepository {
         })
         .from(schema.movieGenres)
         .innerJoin(schema.genres, eq(schema.movieGenres.genreId, schema.genres.id))
-        .where(inArray(schema.movieGenres.movieId, signalMovieIds));
+        .where(inArray(schema.movieGenres.movieId, movieIdsToHydrate));
       for (const row of genreRows) {
         const list = genreMap.get(row.movieId);
         if (list) {
@@ -650,21 +683,33 @@ export class RecommendationsRepository {
       if (sig.rating !== null) {
         item.ratingLabel = `${sig.rating}/5`;
         if (sig.rating >= 3.5) {
-          liked.push(item);
+          if (!dismissedMovieIds.has(sig.movieId)) {
+            liked.push(item);
+          }
         } else if (sig.rating <= 2.5) {
           disliked.push(item);
         }
       } else if (sig.sentiment === "like") {
-        liked.push(item);
+        if (!dismissedMovieIds.has(sig.movieId)) {
+          liked.push(item);
+        }
       } else if (sig.sentiment === "dislike") {
         disliked.push(item);
       }
     }
 
+    const dismissed: UserTastePromptItem[] = dismissedRows.map((row) => ({
+      title: row.title,
+      releaseYear: row.releaseYear,
+      genres: genreMap.get(row.movieId) ?? [],
+      directors: (row.credits?.directors ?? []).map((d) => d.name),
+    }));
+
     return {
       region: user.region,
       liked,
       disliked,
+      dismissed,
       excludedMovieIds,
       excludedTitles: [...excludedTitleSet].slice(0, 120),
     };

@@ -201,6 +201,9 @@ export class RecommendationItemDto {
 
   @ApiProperty({ type: RecommendationMovieDto })
   movie!: RecommendationMovieDto;
+
+  @ApiProperty({ enum: ["watchlist"], nullable: true, example: null })
+  libraryStatus!: "watchlist" | null;
 }
 
 export class BackgroundJobProgressDto {
@@ -305,6 +308,9 @@ export class BackgroundJobDto {
 export class RecommendationsFeedResponseDto {
   @ApiProperty({ type: [RecommendationItemDto] })
   items!: RecommendationItemDto[];
+
+  @ApiProperty({ example: 15 })
+  totalGeneratedCount!: number;
 
   @ApiProperty({ type: BackgroundJobDto, nullable: true })
   activeJob!: BackgroundJobDto | null;

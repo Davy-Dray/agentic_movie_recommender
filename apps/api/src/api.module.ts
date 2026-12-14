@@ -10,6 +10,7 @@ import { HealthModule } from "./health/health.module";
 import { ImportsHttpModule } from "./imports/imports-http.module";
 import { DatabaseModule } from "./infrastructure/database/database.module";
 import { REDIS_BULLMQ_CLIENT, RedisModule } from "./infrastructure/redis/redis.module";
+import { LibraryModule } from "./library/library.module";
 import { RecommendationsHttpModule } from "./recommendations/recommendations-http.module";
 
 /**
@@ -47,6 +48,7 @@ import { RecommendationsHttpModule } from "./recommendations/recommendations-htt
     CatalogHttpModule,
     RecommendationsHttpModule,
     ImportsHttpModule,
+    LibraryModule,
   ],
 })
 export class ApiModule {}

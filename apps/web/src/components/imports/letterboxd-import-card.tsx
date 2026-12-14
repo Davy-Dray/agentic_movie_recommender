@@ -162,6 +162,7 @@ export function LetterboxdImportCard({ variant }: LetterboxdImportCardProps) {
         }
         void queryClient.invalidateQueries({ queryKey: ME_QUERY_ROOT });
         void queryClient.invalidateQueries({ queryKey: ["recommendations", user?.id] });
+        void queryClient.invalidateQueries({ queryKey: ["library", user?.id] });
         void queryClient.invalidateQueries({ queryKey: ["onboarding-deck", user?.id] });
         void queryClient.invalidateQueries({ queryKey: latestImportKey(user?.id) });
         toast.success(`Imported ${matched} Letterboxd ${matched === 1 ? "rating" : "ratings"}.`);

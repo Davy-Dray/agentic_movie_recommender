@@ -1343,6 +1343,298 @@
           "imports"
         ]
       }
+    },
+    "/v1/library/movies": {
+      "get": {
+        "operationId": "LibraryController_listMovies",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter library movies by status",
+            "schema": {
+              "default": "watchlist",
+              "type": "string",
+              "enum": [
+                "watchlist",
+                "watched",
+                "dismissed"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Sort order for the list",
+            "schema": {
+              "default": "recent",
+              "type": "string",
+              "enum": [
+                "recent",
+                "title",
+                "year"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 24,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryMoviesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the signed in user's watchlist, watched, or dismissed movies",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/v1/library/movies/{movieId}": {
+      "put": {
+        "operationId": "LibraryController_upsertMovie",
+        "parameters": [
+          {
+            "name": "movieId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertLibraryMovieDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpsertLibraryMovieResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set a movie's library status (watchlist, watched, or dismissed)",
+        "tags": [
+          "library"
+        ]
+      },
+      "delete": {
+        "operationId": "LibraryController_removeMovie",
+        "parameters": [
+          {
+            "name": "movieId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoveLibraryMovieResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a movie from the user's watchlist, watched, or dismissed list",
+        "tags": [
+          "library"
+        ]
+      }
     }
   },
   "info": {
@@ -2368,6 +2660,14 @@
           },
           "movie": {
             "$ref": "#/components/schemas/RecommendationMovieDto"
+          },
+          "libraryStatus": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "watchlist"
+            ],
+            "example": null
           }
         },
         "required": [
@@ -2375,7 +2675,8 @@
           "rank",
           "reason",
           "generatedAt",
-          "movie"
+          "movie",
+          "libraryStatus"
         ]
       },
       "BackgroundJobProgressDto": {
@@ -2569,6 +2870,10 @@
               "$ref": "#/components/schemas/RecommendationItemDto"
             }
           },
+          "totalGeneratedCount": {
+            "type": "number",
+            "example": 15
+          },
           "activeJob": {
             "nullable": true,
             "type": "object",
@@ -2602,6 +2907,7 @@
         },
         "required": [
           "items",
+          "totalGeneratedCount",
           "activeJob",
           "latestFailedJob",
           "refreshesRemainingToday",
@@ -2688,6 +2994,162 @@
           "job",
           "importsRemainingToday",
           "dailyImportLimit"
+        ]
+      },
+      "LibraryMovieItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "watchlist",
+              "watched",
+              "dismissed"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "movie": {
+            "$ref": "#/components/schemas/RecommendationMovieDto"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "movie"
+        ]
+      },
+      "LibraryCountsDto": {
+        "type": "object",
+        "properties": {
+          "watchlist": {
+            "type": "number",
+            "example": 12
+          },
+          "watched": {
+            "type": "number",
+            "example": 48
+          },
+          "dismissed": {
+            "type": "number",
+            "example": 5
+          }
+        },
+        "required": [
+          "watchlist",
+          "watched",
+          "dismissed"
+        ]
+      },
+      "LibraryMoviesResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryMovieItemDto"
+            }
+          },
+          "counts": {
+            "$ref": "#/components/schemas/LibraryCountsDto"
+          },
+          "total": {
+            "type": "number",
+            "example": 12
+          },
+          "hasMore": {
+            "type": "boolean",
+            "example": false
+          },
+          "nextOffset": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "imageBaseUrl": {
+            "type": "string",
+            "example": "https://image.tmdb.org/t/p/"
+          }
+        },
+        "required": [
+          "items",
+          "counts",
+          "total",
+          "hasMore",
+          "nextOffset",
+          "imageBaseUrl"
+        ]
+      },
+      "UpsertLibraryMovieDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "watchlist",
+              "watched",
+              "dismissed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "UpsertLibraryMovieResponseDto": {
+        "type": "object",
+        "properties": {
+          "movieId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "watchlist",
+              "watched",
+              "dismissed"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "movieId",
+          "status",
+          "updatedAt"
+        ]
+      },
+      "RemoveLibraryMovieResponseDto": {
+        "type": "object",
+        "properties": {
+          "movieId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "movieId",
+          "status"
         ]
       }
     }

@@ -312,6 +312,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/library/movies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the signed in user's watchlist, watched, or dismissed movies */
+        get: operations["LibraryController_listMovies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/library/movies/{movieId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set a movie's library status (watchlist, watched, or dismissed) */
+        put: operations["LibraryController_upsertMovie"];
+        post?: never;
+        /** Remove a movie from the user's watchlist, watched, or dismissed list */
+        delete: operations["LibraryController_removeMovie"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -651,6 +686,11 @@ export interface components {
             /** Format: date-time */
             generatedAt: string;
             movie: components["schemas"]["RecommendationMovieDto"];
+            /**
+             * @example null
+             * @enum {string|null}
+             */
+            libraryStatus: "watchlist" | null;
         };
         BackgroundJobProgressDto: {
             /** @enum {string} */
@@ -705,6 +745,8 @@ export interface components {
         };
         RecommendationsFeedResponseDto: {
             items: components["schemas"]["RecommendationItemDto"][];
+            /** @example 15 */
+            totalGeneratedCount: number;
             activeJob: components["schemas"]["BackgroundJobDto"] | null;
             latestFailedJob: components["schemas"]["BackgroundJobDto"] | null;
             /** @example 4 */
@@ -736,6 +778,55 @@ export interface components {
             importsRemainingToday: number;
             /** @example 5 */
             dailyImportLimit: number;
+        };
+        LibraryMovieItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "watchlist" | "watched" | "dismissed";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            movie: components["schemas"]["RecommendationMovieDto"];
+        };
+        LibraryCountsDto: {
+            /** @example 12 */
+            watchlist: number;
+            /** @example 48 */
+            watched: number;
+            /** @example 5 */
+            dismissed: number;
+        };
+        LibraryMoviesResponseDto: {
+            items: components["schemas"]["LibraryMovieItemDto"][];
+            counts: components["schemas"]["LibraryCountsDto"];
+            /** @example 12 */
+            total: number;
+            /** @example false */
+            hasMore: boolean;
+            /** @example null */
+            nextOffset: number | null;
+            /** @example https://image.tmdb.org/t/p/ */
+            imageBaseUrl: string;
+        };
+        UpsertLibraryMovieDto: {
+            /** @enum {string} */
+            status: "watchlist" | "watched" | "dismissed";
+        };
+        UpsertLibraryMovieResponseDto: {
+            /** Format: uuid */
+            movieId: string;
+            /** @enum {string} */
+            status: "watchlist" | "watched" | "dismissed";
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        RemoveLibraryMovieResponseDto: {
+            /** Format: uuid */
+            movieId: string;
+            /** @example null */
+            status: string | null;
         };
     };
     responses: never;
@@ -1687,6 +1778,182 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LatestLetterboxdImportResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    LibraryController_listMovies: {
+        parameters: {
+            query?: {
+                /** @description Filter library movies by status */
+                status?: "watchlist" | "watched" | "dismissed";
+                /** @description Sort order for the list */
+                sort?: "recent" | "title" | "year";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryMoviesResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    LibraryController_upsertMovie: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                movieId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertLibraryMovieDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpsertLibraryMovieResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    LibraryController_removeMovie: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                movieId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoveLibraryMovieResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
             401: {

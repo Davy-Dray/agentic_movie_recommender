@@ -19,7 +19,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 6 | Movie catalog sync and local cache | Slice 1 | done |
 | 7 | Swipe onboarding and personalized feed | Slice 1 | done |
 | 8 | Letterboxd CSV import | Slice 2 | done |
-| 9 | Watchlist, watched, and dismiss actions | Slice 3 | planned |
+| 9 | Watchlist, watched, and dismiss actions | Slice 3 | done |
 | 10 | Movie detail page | Slice 4 | planned |
 | 11 | Vibe search | Slice 5 | planned |
 | 12 | Shareable vibe and watchlist links | Slice 6 | planned |
@@ -131,10 +131,18 @@ Let users upload their Letterboxd ratings CSV file during onboarding or later, m
 
 ## Slice 3: Watchlist and feedback actions
 
-### 9. Watchlist, watched, and dismiss actions
+### 9. Watchlist, watched, and dismiss actions · done
+spec [0008](../specs/0008-watchlist-watched-dismiss-actions/index.md) · code in `apps/api/src/library/`, `apps/api/src/recommendations/`, `apps/web/src/components/library/`, `apps/web/src/components/feed/`, `apps/web/src/app/watchlist/`
 Let signed in users save recommended movies to a personal watchlist, mark films as already watched, or dismiss picks as not interested so future recommendations get sharper.
 **Done when:** watchlist, watched, and not interested actions persist immediately from feed cards, a dedicated watchlist view lists saved films, and watched or dismissed movies stop appearing in the recommendation feed.
-- [ ] Build it: `/develop watchlist, watched, and dismiss actions`
+- [x] Design it (spec): `/architect watchlist, watched, and dismiss actions`
+- [x] Build it: `/develop watchlist, watched, and dismiss actions`
+  - [x] Build `LibraryModule` (`/v1/library/movies`, `PUT` and `DELETE /v1/library/movies/:movieId`), wire `openapi.ts`, and regenerate `packages/api-client` (`AC-1`, `AC-2`, `AC-5`, `AC-8`)
+  - [x] Update `GET /v1/recommendations` (`LEFT JOIN` filtering, `libraryStatus`, `totalGeneratedCount`, `latestFailedJob` fix) and Gemini worker soft negative `dismissed` cues (`AC-3`, `AC-4`, `AC-8`)
+  - [x] Wire optimistic Watchlist, Watched, and Dismiss actions with `onSuccess` Undo toast, single movie rollback, and cleared feed empty state into `HomeFeed` (`AC-6`)
+  - [x] Build `/watchlist` page with responsive Watchlist, Watched, and Dismissed tabs, live counts, sort selector, `useInfiniteQuery` Load more pagination, and tailored empty states (`AC-7`)
+- [x] Verify it: `/check verify watchlist, watched, and dismiss actions`
+- [x] Test it: `/test watchlist, watched, and dismiss actions`
 
 ## Slice 4: Movie detail view
 

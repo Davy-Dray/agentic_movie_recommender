@@ -269,6 +269,12 @@ function buildTastePrompt(taste: WorkerTasteContext): string {
     sections.push(`Films the user disliked:\n${taste.disliked.map(formatPromptLine).join("\n")}`);
   }
 
+  if (taste.dismissed.length > 0) {
+    sections.push(
+      `Dismissed as not interested, avoid similar picks:\n${taste.dismissed.map(formatPromptLine).join("\n")}`,
+    );
+  }
+
   if (taste.excludedTitles.length > 0) {
     sections.push(
       `Already seen, skipped, or dismissed (DO NOT recommend any of these):\n${taste.excludedTitles.join("; ")}`,

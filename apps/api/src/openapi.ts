@@ -15,6 +15,8 @@ import { HealthController } from "./health/health.controller";
 import { HealthService } from "./health/health.service";
 import { ImportsController } from "./imports/imports.controller";
 import { ImportsService } from "./imports/imports.service";
+import { LibraryController } from "./library/library.controller";
+import { LibraryService } from "./library/library.service";
 import { JobsController } from "./recommendations/jobs.controller";
 import { JobsService } from "./recommendations/jobs.service";
 import { OnboardingController } from "./recommendations/onboarding.controller";
@@ -43,6 +45,7 @@ import { RecommendationsService } from "./recommendations/recommendations.servic
     RecommendationsController,
     JobsController,
     ImportsController,
+    LibraryController,
   ],
   providers: [
     {
@@ -71,6 +74,10 @@ import { RecommendationsService } from "./recommendations/recommendations.servic
     },
     {
       provide: ImportsService,
+      useValue: {},
+    },
+    {
+      provide: LibraryService,
       useValue: {},
     },
   ],
