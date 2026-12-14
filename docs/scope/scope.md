@@ -17,7 +17,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 4 | Design system and UI foundation | Foundation | done |
 | 5 | User authentication and account management | Slice 1 | done |
 | 6 | Movie catalog sync and local cache | Slice 1 | done |
-| 7 | Swipe onboarding and personalized feed | Slice 1 | planned |
+| 7 | Swipe onboarding and personalized feed | Slice 1 | done |
 | 8 | Letterboxd CSV import | Slice 2 | planned |
 | 9 | Watchlist, watched, and dismiss actions | Slice 3 | planned |
 | 10 | Movie detail page | Slice 4 | planned |
@@ -101,10 +101,18 @@ Fetch live movie metadata, posters, cast, runtime, and regional streaming availa
 - [x] Verify it: `/check verify movie catalog sync and local cache`
 - [x] Test it: `/test movie catalog sync and local cache`
 
-### 7. Swipe onboarding and personalized feed · needs a decision
+### 7. Swipe onboarding and personalized feed · done
+spec [0006](../specs/0006-swipe-onboarding-personalized-feed/index.md) · code in `apps/api/src/recommendations/`, `apps/web/src/components/onboarding/`, `apps/web/src/components/feed/`, `apps/web/src/app/onboarding/`, `apps/web/src/app/page.tsx`
 The first working end to end thread of the product: a signed in user swipes through a starter deck of real movies to seed their taste, then sees a personalized recommendation feed where every pick explains why it fits them.
 **Done when:** a new user can complete swipe onboarding on mobile or desktop, taste signals persist in the database, and the feed renders real recommended movies with clear reasons, plus empty and error states.
-- [ ] Design it (spec): `/architect swipe onboarding and personalized feed`
+- [x] Design it (spec): `/architect swipe onboarding and personalized feed`
+- [x] Build it: `/develop swipe onboarding and personalized feed`
+  - [x] Install `@google/genai`, update `CatalogService` worker freshness, and build `RecommendationsCoreModule` plus `RecommendationsHttpModule` endpoints and `packages/api-client` (`AC-1`, `AC-2`, `AC-3`, `AC-5`, `AC-6`, `AC-9`)
+  - [x] Build `GeminiRecommendationsService` (`gemini-3.8-flash`) and `RecommendationRefreshProcessor` in `RecommendationsWorkerModule` (`AC-4`, `AC-5`)
+  - [x] Build `/onboarding` interactive `SwipeDeck` UI with native Pointer Events, accessible buttons, keyboard shortcuts, Undo, and skip reset (`AC-1`, `AC-2`, `AC-3`, `AC-7`)
+  - [x] Build `/` welcome hero, onboarding redirect, personalized `MovieCard` grid with 2 line AI reasons, 2 second job polling, and refresh controls (`AC-1`, `AC-6`, `AC-8`)
+- [x] Verify it: `/check verify swipe onboarding and personalized feed`
+- [x] Test it: `/test swipe onboarding and personalized feed`
 
 ## Slice 2: Letterboxd import
 

@@ -13,6 +13,12 @@ import { MoviesController } from "./catalog/movies.controller";
 import { ErrorResponseDto } from "./common/dto/error-response.dto";
 import { HealthController } from "./health/health.controller";
 import { HealthService } from "./health/health.service";
+import { JobsController } from "./recommendations/jobs.controller";
+import { JobsService } from "./recommendations/jobs.service";
+import { OnboardingController } from "./recommendations/onboarding.controller";
+import { OnboardingService } from "./recommendations/onboarding.service";
+import { RecommendationsController } from "./recommendations/recommendations.controller";
+import { RecommendationsService } from "./recommendations/recommendations.service";
 
 /**
  * Metadata only module for OpenAPI generation.
@@ -20,7 +26,15 @@ import { HealthService } from "./health/health.service";
  * so `pnpm openapi:generate` runs cleanly in CI.
  */
 @Module({
-  controllers: [HealthController, AccountController, GenresController, MoviesController],
+  controllers: [
+    HealthController,
+    AccountController,
+    GenresController,
+    MoviesController,
+    OnboardingController,
+    RecommendationsController,
+    JobsController,
+  ],
   providers: [
     {
       provide: HealthService,
@@ -32,6 +46,18 @@ import { HealthService } from "./health/health.service";
     },
     {
       provide: CatalogService,
+      useValue: {},
+    },
+    {
+      provide: OnboardingService,
+      useValue: {},
+    },
+    {
+      provide: RecommendationsService,
+      useValue: {},
+    },
+    {
+      provide: JobsService,
       useValue: {},
     },
   ],

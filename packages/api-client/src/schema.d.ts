@@ -125,6 +125,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/onboarding/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public preview of starter deck movies for the signed out home hero */
+        get: operations["OnboardingController_getPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/onboarding/deck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get remaining unswiped starter deck films and onboarding progress */
+        get: operations["OnboardingController_getDeck"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/onboarding/swipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record or update a starter deck swipe signal */
+        post: operations["OnboardingController_recordSwipe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/onboarding/swipes/reset-skips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clear skipped swipe signals so the user can review skipped films */
+        post: operations["OnboardingController_resetSkips"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/onboarding/swipes/{movieId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Undo a starter deck swipe for a specific movie */
+        delete: operations["OnboardingController_undoSwipe"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/onboarding/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete onboarding and enqueue initial recommendation generation */
+        post: operations["OnboardingController_completeOnboarding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the signed in user's personalized recommendation feed */
+        get: operations["RecommendationsController_getFeed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recommendations/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enqueue a background refresh of personalized recommendations */
+        post: operations["RecommendationsController_refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/jobs/{jobId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Poll the status and progress of an owned background job */
+        get: operations["JobsController_getJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -336,6 +489,186 @@ export interface components {
             /** @example https://image.tmdb.org/t/p/ */
             imageBaseUrl: string;
             attribution: components["schemas"]["CatalogAttributionDto"];
+        };
+        OnboardingMovieDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 27205 */
+            tmdbId: number;
+            /** @example inception-27205 */
+            slug: string;
+            /** @example Inception */
+            title: string;
+            /** @example 2010 */
+            releaseYear: number | null;
+            /** @example 148 */
+            runtimeMinutes: number | null;
+            posterPath: string | null;
+            overview: string | null;
+            genres: components["schemas"]["GenreDto"][];
+        };
+        OnboardingPreviewResponseDto: {
+            movies: components["schemas"]["OnboardingMovieDto"][];
+            /** @example https://image.tmdb.org/t/p/ */
+            imageBaseUrl: string;
+        };
+        LastSwipedMovieDto: {
+            /** Format: uuid */
+            movieId: string;
+            /** @example Inception */
+            title: string;
+            posterPath: string | null;
+            /** @enum {string} */
+            sentiment: "like" | "dislike" | "skip";
+        };
+        OnboardingDeckResponseDto: {
+            movies: components["schemas"]["OnboardingMovieDto"][];
+            /** @example 3 */
+            nonSkipCount: number;
+            /** @example 4 */
+            totalSwiped: number;
+            /** @example 1 */
+            skippedCount: number;
+            /** @example 5 */
+            minRequired: number;
+            /** @example false */
+            canComplete: boolean;
+            /** Format: date-time */
+            onboardingCompletedAt: string | null;
+            lastSwipedMovie: components["schemas"]["LastSwipedMovieDto"] | null;
+            /** @example https://image.tmdb.org/t/p/ */
+            imageBaseUrl: string;
+        };
+        RecordSwipeDto: {
+            /** Format: uuid */
+            movieId: string;
+            /** @enum {string} */
+            sentiment: "like" | "dislike" | "skip";
+        };
+        RecordSwipeResponseDto: {
+            /** Format: uuid */
+            movieId: string;
+            /** @enum {string} */
+            sentiment: "like" | "dislike" | "skip";
+            /** @example 4 */
+            nonSkipCount: number;
+            /** @example 5 */
+            totalSwiped: number;
+            /** @example 1 */
+            skippedCount: number;
+            /** @example false */
+            canComplete: boolean;
+        };
+        ResetSkipsResponseDto: {
+            /** @example 4 */
+            clearedCount: number;
+            /** @example 3 */
+            nonSkipCount: number;
+            /** @example 3 */
+            totalSwiped: number;
+            /** @example 0 */
+            skippedCount: number;
+            /** @example false */
+            canComplete: boolean;
+        };
+        UndoSwipeResponseDto: {
+            /** @example true */
+            removed: boolean;
+            /** @example 3 */
+            nonSkipCount: number;
+            /** @example 4 */
+            totalSwiped: number;
+            /** @example 1 */
+            skippedCount: number;
+            /** @example false */
+            canComplete: boolean;
+        };
+        CompleteOnboardingResponseDto: {
+            /** Format: date-time */
+            onboardingCompletedAt: string;
+            /** Format: uuid */
+            jobId: string;
+            /** @enum {string} */
+            status: "queued" | "running" | "completed" | "failed";
+        };
+        RecommendationMovieDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 693134 */
+            tmdbId: number;
+            /** @example dune-part-two-693134 */
+            slug: string;
+            /** @example Dune: Part Two */
+            title: string;
+            /** @example 2024 */
+            releaseYear: number | null;
+            /** @example 166 */
+            runtimeMinutes: number | null;
+            posterPath: string | null;
+            genres: components["schemas"]["GenreDto"][];
+        };
+        RecommendationItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 1 */
+            rank: number;
+            /** @example Pairs atmospheric sci-fi worldbuilding with tense, character driven stakes like Arrival. */
+            reason: string;
+            /** Format: date-time */
+            generatedAt: string;
+            movie: components["schemas"]["RecommendationMovieDto"];
+        };
+        BackgroundJobProgressDto: {
+            /** @enum {string} */
+            type: "recommendation_refresh";
+            /** @enum {string} */
+            stage: "profiling" | "generating" | "resolving" | "saving";
+        };
+        BackgroundJobResultSummaryDto: {
+            /** @enum {string} */
+            type: "recommendation_refresh";
+            /** @example 25 */
+            generatedCount: number;
+            /** @example 18 */
+            resolvedCount: number;
+            /** @example 7 */
+            droppedCount: number;
+        };
+        BackgroundJobDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "letterboxd_import" | "recommendation_refresh";
+            /** @enum {string} */
+            status: "queued" | "running" | "completed" | "failed";
+            progress: components["schemas"]["BackgroundJobProgressDto"] | null;
+            resultSummary: components["schemas"]["BackgroundJobResultSummaryDto"] | null;
+            errorMessage: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+        };
+        RecommendationsFeedResponseDto: {
+            items: components["schemas"]["RecommendationItemDto"][];
+            activeJob: components["schemas"]["BackgroundJobDto"] | null;
+            latestFailedJob: components["schemas"]["BackgroundJobDto"] | null;
+            /** @example 4 */
+            refreshesRemainingToday: number;
+            /** @example 5 */
+            dailyRefreshLimit: number;
+            /** @example https://image.tmdb.org/t/p/ */
+            imageBaseUrl: string;
+        };
+        RefreshRecommendationsResponseDto: {
+            /** Format: uuid */
+            jobId: string;
+            /** @enum {string} */
+            status: "queued" | "running" | "completed" | "failed";
+            /** @example 4 */
+            refreshesRemainingToday: number;
         };
     };
     responses: never;
@@ -735,6 +1068,457 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OnboardingController_getPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingPreviewResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OnboardingController_getDeck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingDeckResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OnboardingController_recordSwipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordSwipeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordSwipeResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OnboardingController_resetSkips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResetSkipsResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OnboardingController_undoSwipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                movieId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UndoSwipeResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OnboardingController_completeOnboarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompleteOnboardingResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    RecommendationsController_getFeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationsFeedResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    RecommendationsController_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefreshRecommendationsResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    JobsController_getJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackgroundJobDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

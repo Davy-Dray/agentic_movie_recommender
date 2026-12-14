@@ -357,6 +357,36 @@ export class CatalogRepository {
     return new Set(rows.map((r) => r.tmdbId));
   }
 
+  async findMovieByTitleAndYear(
+    title: string,
+    year: number | undefined,
+    region: string,
+  ): Promise<MovieWithDetails | null> {
+    const trimmed = title.trim();
+    if (!trimmed) {
+      return null;
+    }
+    const candidates = await this.dbConn.db
+      .select()
+      .from(schema.movies)
+      .where(
+        sql`lower(${schema.movies.title}) = lower(${trimmed}) OR lower(coalesce(${schema.movies.originalTitle}, '')) = lower(${trimmed})`,
+      )
+      .limit(5);
+
+    const matched = candidates.find((m) => {
+      if (year === undefined) {
+        return true;
+      }
+      return m.releaseYear !== null && Math.abs(m.releaseYear - year) <= 1;
+    });
+
+    if (!matched) {
+      return null;
+    }
+    return this.hydrateMovieDetails(matched, region);
+  }
+
   async findActiveUserRegion(userId: string): Promise<string | null> {
     const [row] = await this.dbConn.db
       .select({ region: schema.users.region })

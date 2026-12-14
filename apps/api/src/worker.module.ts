@@ -7,6 +7,7 @@ import { AccountPurgeModule } from "./account/account-purge.module";
 import { CatalogSyncModule } from "./catalog/catalog-sync.module";
 import { DatabaseModule } from "./infrastructure/database/database.module";
 import { REDIS_BULLMQ_CLIENT, RedisModule } from "./infrastructure/redis/redis.module";
+import { RecommendationsWorkerModule } from "./recommendations/recommendations-worker.module";
 
 /**
  * Background worker module: registers BullMQ `@Processor` consumers only.
@@ -37,6 +38,7 @@ import { REDIS_BULLMQ_CLIENT, RedisModule } from "./infrastructure/redis/redis.m
     }),
     AccountPurgeModule,
     CatalogSyncModule,
+    RecommendationsWorkerModule,
   ],
 })
 export class WorkerModule {}

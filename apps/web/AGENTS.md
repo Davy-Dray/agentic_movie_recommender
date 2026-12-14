@@ -20,6 +20,8 @@ Next.js 15 App Router web frontend deployed to Vercel (`fra1`). Handles public S
 | `src/lib/auth/safe-redirect.ts` | Same origin redirect validation blocking protocol relative paths, backslashes, and control characters |
 | `src/lib/api.ts` | `getPublicApiClient()` and `getAuthedApiClient()` (`@movie-app/api-client`) helpers |
 | `src/components/auth/` | `useSupabaseUser`, `meQueryKey`, `AuthCard`, `EmailVerificationBanner`, and `AccountScheduledForDeletion` recovery gate |
+| `src/components/onboarding/` | `SwipeDeck` interactive starter deck (native Pointer Events, WCAG AA buttons, keyboard shortcuts, Undo, skip reset) mounted at `/onboarding` |
+| `src/components/feed/` | `HomeFeed` (signed out editorial hero + 8 poster preview, onboarding redirect, `MovieCard` grid with 2 line AI reasons, 2s job polling) mounted at `/` |
 
 ## Commands
 
@@ -56,5 +58,6 @@ pnpm --filter @movie-app/web typecheck
 - [0001. Stack and architecture](../../docs/specs/0001-stack-architecture/index.md)
 - [0003. Establish Warm Cinema Editorial design system and UI foundation](../../docs/specs/0003-design-system-ui-foundation/index.md)
 - [0004. Implement user authentication and account management](../../docs/specs/0004-user-auth-account-management/index.md)
+- [0006. Build swipe onboarding and personalized AI recommendation feed](../../docs/specs/0006-swipe-onboarding-personalized-feed/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

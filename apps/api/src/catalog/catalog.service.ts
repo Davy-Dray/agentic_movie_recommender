@@ -184,7 +184,15 @@ export class CatalogService {
       return this.toMovieDetailResult(loaded, region);
     }
 
-    // Worker or CLI path: direct fetch and upsert
+    // Worker path: reuse fresh Postgres movie rows to avoid redundant TMDB calls
+    if (ctx.mode === "worker") {
+      const existing = await this.repo.findMovieWithDetailsByTmdbId(tmdbId, region);
+      if (existing && Date.now() - existing.movie.tmdbSyncedAt.getTime() < MOVIE_FRESHNESS_MS) {
+        return this.toMovieDetailResult(existing, region);
+      }
+    }
+
+    // Worker (cold/stale) or CLI path: direct fetch and upsert
     const payload = await this.tmdbClient.fetchMovieDetail(tmdbId, ctx);
     const saved = await this.repo.upsertMovieFromTmdb(payload, region);
     return this.toMovieDetailResult(saved, region);
@@ -244,6 +252,12 @@ export class CatalogService {
     const normalizedTarget = normalizeTitleForMatch(title);
     if (!normalizedTarget) {
       return null;
+    }
+
+    // Fast local Postgres lookup first (avoids TMDB search for already cached films)
+    const localHit = await this.repo.findMovieByTitleAndYear(title, year, region);
+    if (localHit) {
+      return this.toMovieDetailResult(localHit, region);
     }
 
     let search = await this.searchMovies(title, year, 1, ctx);

@@ -571,6 +571,614 @@
           "catalog"
         ]
       }
+    },
+    "/v1/onboarding/preview": {
+      "get": {
+        "operationId": "OnboardingController_getPreview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingPreviewResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public preview of starter deck movies for the signed out home hero",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/v1/onboarding/deck": {
+      "get": {
+        "operationId": "OnboardingController_getDeck",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingDeckResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get remaining unswiped starter deck films and onboarding progress",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/v1/onboarding/swipes": {
+      "post": {
+        "operationId": "OnboardingController_recordSwipe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordSwipeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordSwipeResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record or update a starter deck swipe signal",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/v1/onboarding/swipes/reset-skips": {
+      "post": {
+        "operationId": "OnboardingController_resetSkips",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetSkipsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Clear skipped swipe signals so the user can review skipped films",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/v1/onboarding/swipes/{movieId}": {
+      "delete": {
+        "operationId": "OnboardingController_undoSwipe",
+        "parameters": [
+          {
+            "name": "movieId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UndoSwipeResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Undo a starter deck swipe for a specific movie",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/v1/onboarding/complete": {
+      "post": {
+        "operationId": "OnboardingController_completeOnboarding",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompleteOnboardingResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Complete onboarding and enqueue initial recommendation generation",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/v1/recommendations": {
+      "get": {
+        "operationId": "RecommendationsController_getFeed",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationsFeedResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the signed in user's personalized recommendation feed",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/v1/recommendations/refresh": {
+      "post": {
+        "operationId": "RecommendationsController_refresh",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshRecommendationsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enqueue a background refresh of personalized recommendations",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/v1/jobs/{jobId}": {
+      "get": {
+        "operationId": "JobsController_getJob",
+        "parameters": [
+          {
+            "name": "jobId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackgroundJobDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Poll the status and progress of an owned background job",
+        "tags": [
+          "jobs"
+        ]
+      }
     }
   },
   "info": {
@@ -1203,6 +1811,608 @@
           "availability",
           "imageBaseUrl",
           "attribution"
+        ]
+      },
+      "OnboardingMovieDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tmdbId": {
+            "type": "number",
+            "example": 27205
+          },
+          "slug": {
+            "type": "string",
+            "example": "inception-27205"
+          },
+          "title": {
+            "type": "string",
+            "example": "Inception"
+          },
+          "releaseYear": {
+            "type": "number",
+            "nullable": true,
+            "example": 2010
+          },
+          "runtimeMinutes": {
+            "type": "number",
+            "nullable": true,
+            "example": 148
+          },
+          "posterPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenreDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "tmdbId",
+          "slug",
+          "title",
+          "releaseYear",
+          "runtimeMinutes",
+          "posterPath",
+          "overview",
+          "genres"
+        ]
+      },
+      "OnboardingPreviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "movies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnboardingMovieDto"
+            }
+          },
+          "imageBaseUrl": {
+            "type": "string",
+            "example": "https://image.tmdb.org/t/p/"
+          }
+        },
+        "required": [
+          "movies",
+          "imageBaseUrl"
+        ]
+      },
+      "LastSwipedMovieDto": {
+        "type": "object",
+        "properties": {
+          "movieId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Inception"
+          },
+          "posterPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "sentiment": {
+            "enum": [
+              "like",
+              "dislike",
+              "skip"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "movieId",
+          "title",
+          "posterPath",
+          "sentiment"
+        ]
+      },
+      "OnboardingDeckResponseDto": {
+        "type": "object",
+        "properties": {
+          "movies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnboardingMovieDto"
+            }
+          },
+          "nonSkipCount": {
+            "type": "number",
+            "example": 3
+          },
+          "totalSwiped": {
+            "type": "number",
+            "example": 4
+          },
+          "skippedCount": {
+            "type": "number",
+            "example": 1
+          },
+          "minRequired": {
+            "type": "number",
+            "example": 5
+          },
+          "canComplete": {
+            "type": "boolean",
+            "example": false
+          },
+          "onboardingCompletedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "lastSwipedMovie": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LastSwipedMovieDto"
+              }
+            ]
+          },
+          "imageBaseUrl": {
+            "type": "string",
+            "example": "https://image.tmdb.org/t/p/"
+          }
+        },
+        "required": [
+          "movies",
+          "nonSkipCount",
+          "totalSwiped",
+          "skippedCount",
+          "minRequired",
+          "canComplete",
+          "onboardingCompletedAt",
+          "lastSwipedMovie",
+          "imageBaseUrl"
+        ]
+      },
+      "RecordSwipeDto": {
+        "type": "object",
+        "properties": {
+          "movieId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sentiment": {
+            "enum": [
+              "like",
+              "dislike",
+              "skip"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "movieId",
+          "sentiment"
+        ]
+      },
+      "RecordSwipeResponseDto": {
+        "type": "object",
+        "properties": {
+          "movieId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sentiment": {
+            "enum": [
+              "like",
+              "dislike",
+              "skip"
+            ],
+            "type": "string"
+          },
+          "nonSkipCount": {
+            "type": "number",
+            "example": 4
+          },
+          "totalSwiped": {
+            "type": "number",
+            "example": 5
+          },
+          "skippedCount": {
+            "type": "number",
+            "example": 1
+          },
+          "canComplete": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "movieId",
+          "sentiment",
+          "nonSkipCount",
+          "totalSwiped",
+          "skippedCount",
+          "canComplete"
+        ]
+      },
+      "ResetSkipsResponseDto": {
+        "type": "object",
+        "properties": {
+          "clearedCount": {
+            "type": "number",
+            "example": 4
+          },
+          "nonSkipCount": {
+            "type": "number",
+            "example": 3
+          },
+          "totalSwiped": {
+            "type": "number",
+            "example": 3
+          },
+          "skippedCount": {
+            "type": "number",
+            "example": 0
+          },
+          "canComplete": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "clearedCount",
+          "nonSkipCount",
+          "totalSwiped",
+          "skippedCount",
+          "canComplete"
+        ]
+      },
+      "UndoSwipeResponseDto": {
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "boolean",
+            "example": true
+          },
+          "nonSkipCount": {
+            "type": "number",
+            "example": 3
+          },
+          "totalSwiped": {
+            "type": "number",
+            "example": 4
+          },
+          "skippedCount": {
+            "type": "number",
+            "example": 1
+          },
+          "canComplete": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "removed",
+          "nonSkipCount",
+          "totalSwiped",
+          "skippedCount",
+          "canComplete"
+        ]
+      },
+      "CompleteOnboardingResponseDto": {
+        "type": "object",
+        "properties": {
+          "onboardingCompletedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "onboardingCompletedAt",
+          "jobId",
+          "status"
+        ]
+      },
+      "RecommendationMovieDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tmdbId": {
+            "type": "number",
+            "example": 693134
+          },
+          "slug": {
+            "type": "string",
+            "example": "dune-part-two-693134"
+          },
+          "title": {
+            "type": "string",
+            "example": "Dune: Part Two"
+          },
+          "releaseYear": {
+            "type": "number",
+            "nullable": true,
+            "example": 2024
+          },
+          "runtimeMinutes": {
+            "type": "number",
+            "nullable": true,
+            "example": 166
+          },
+          "posterPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenreDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "tmdbId",
+          "slug",
+          "title",
+          "releaseYear",
+          "runtimeMinutes",
+          "posterPath",
+          "genres"
+        ]
+      },
+      "RecommendationItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rank": {
+            "type": "number",
+            "example": 1
+          },
+          "reason": {
+            "type": "string",
+            "example": "Pairs atmospheric sci-fi worldbuilding with tense, character driven stakes like Arrival."
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "movie": {
+            "$ref": "#/components/schemas/RecommendationMovieDto"
+          }
+        },
+        "required": [
+          "id",
+          "rank",
+          "reason",
+          "generatedAt",
+          "movie"
+        ]
+      },
+      "BackgroundJobProgressDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "recommendation_refresh"
+            ]
+          },
+          "stage": {
+            "enum": [
+              "profiling",
+              "generating",
+              "resolving",
+              "saving"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "stage"
+        ]
+      },
+      "BackgroundJobResultSummaryDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "recommendation_refresh"
+            ]
+          },
+          "generatedCount": {
+            "type": "number",
+            "example": 25
+          },
+          "resolvedCount": {
+            "type": "number",
+            "example": 18
+          },
+          "droppedCount": {
+            "type": "number",
+            "example": 7
+          }
+        },
+        "required": [
+          "type",
+          "generatedCount",
+          "resolvedCount",
+          "droppedCount"
+        ]
+      },
+      "BackgroundJobDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "enum": [
+              "letterboxd_import",
+              "recommendation_refresh"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "progress": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BackgroundJobProgressDto"
+              }
+            ]
+          },
+          "resultSummary": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BackgroundJobResultSummaryDto"
+              }
+            ]
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "progress",
+          "resultSummary",
+          "errorMessage",
+          "createdAt",
+          "startedAt",
+          "completedAt"
+        ]
+      },
+      "RecommendationsFeedResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendationItemDto"
+            }
+          },
+          "activeJob": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BackgroundJobDto"
+              }
+            ]
+          },
+          "latestFailedJob": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BackgroundJobDto"
+              }
+            ]
+          },
+          "refreshesRemainingToday": {
+            "type": "number",
+            "example": 4
+          },
+          "dailyRefreshLimit": {
+            "type": "number",
+            "example": 5
+          },
+          "imageBaseUrl": {
+            "type": "string",
+            "example": "https://image.tmdb.org/t/p/"
+          }
+        },
+        "required": [
+          "items",
+          "activeJob",
+          "latestFailedJob",
+          "refreshesRemainingToday",
+          "dailyRefreshLimit",
+          "imageBaseUrl"
+        ]
+      },
+      "RefreshRecommendationsResponseDto": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "refreshesRemainingToday": {
+            "type": "number",
+            "example": 4
+          }
+        },
+        "required": [
+          "jobId",
+          "status",
+          "refreshesRemainingToday"
         ]
       }
     }

@@ -18,6 +18,7 @@ NestJS v11 backend deployed to Railway (EU West) as two separate processes from 
 | `src/auth/` | Global guard pipeline: `SupabaseJwtGuard` (`ES256` JWKS via `jose` v4), `UserThrottlerGuard`, and `ActiveUserGuard` (`purged_user:` tombstone + lazy `public.users` upsert) |
 | `src/account/` | `/v1/me` REST endpoints (`GET`, `PATCH`, `DELETE`, `POST /restore`) and `WorkerModule` daily `account-purge` BullMQ processor |
 | `src/catalog/` | `CatalogCoreModule` (native `fetch` TMDB client, shared Redis rate limiter, single flight lock, `CatalogRepository`, `CatalogService`), `CatalogHttpModule` (`/v1/genres`, `/v1/movies/*`), `CatalogSyncModule` (`catalog-sync` BullMQ worker), and `seed-catalog.cli.ts` |
+| `src/recommendations/` | `RecommendationsCoreModule` (`FOR UPDATE` trigger serialization, 5/day UTC quota, swipe/feed/job services), `RecommendationsHttpModule` (`/v1/onboarding/*`, `/v1/recommendations/*`, `/v1/jobs/:jobId`), and `RecommendationsWorkerModule` (`@google/genai` `interactions.create` + `recommendation-refresh` BullMQ processor) |
 | `src/common/audit/audit-logger.service.ts` | Structured redacted `nestjs-pino` security audit logs (`audit: true`) |
 | `src/infrastructure/supabase/supabase-admin.service.ts` | Isolated `SUPABASE_SERVICE_ROLE_KEY` client for `auth.admin.deleteUser()` |
 
@@ -47,6 +48,7 @@ pnpm --filter @movie-app/api seed:catalog
 - Never run database migrations on app boot; Railway runs them via `preDeployCommand`.
 - Keep `jose` on v4 (`^4.15.9`, CJS+ESM) while `apps/api` compiles to CommonJS (`nest build`); `ConfigModule` loads `[".env.local", ".env", "apps/api/.env"]`.
 - Never run NestJS entrypoints (`worker.ts`, `seed-catalog.cli.ts`) with `tsx` (`esbuild` omits `emitDecoratorMetadata`); always run via `nest start --watch --entryFile ...` or `nest build && node dist/...`.
+- Pass `maxRetries: 0` on `@google/genai` `interactions.create(...)` so SDK retries never stack on top of BullMQ retries; primary `gemini-3.8-flash` falls back to `gemini-3.5-flash-lite` on `503`/`429`/timeout.
 
 ## Agent skills
 
@@ -57,5 +59,6 @@ pnpm --filter @movie-app/api seed:catalog
 - [0001. Stack and architecture](../../docs/specs/0001-stack-architecture/index.md)
 - [0004. Implement user authentication and account management](../../docs/specs/0004-user-auth-account-management/index.md)
 - [0005. Sync and cache the TMDB movie catalog locally](../../docs/specs/0005-movie-catalog-sync/index.md)
+- [0006. Build swipe onboarding and personalized AI recommendation feed](../../docs/specs/0006-swipe-onboarding-personalized-feed/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

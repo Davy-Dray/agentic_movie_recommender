@@ -9,6 +9,7 @@ import { CatalogHttpModule } from "./catalog/catalog-http.module";
 import { HealthModule } from "./health/health.module";
 import { DatabaseModule } from "./infrastructure/database/database.module";
 import { REDIS_BULLMQ_CLIENT, RedisModule } from "./infrastructure/redis/redis.module";
+import { RecommendationsHttpModule } from "./recommendations/recommendations-http.module";
 
 /**
  * HTTP API module: mounts controllers and BullMQ queue producers only.
@@ -43,6 +44,7 @@ import { REDIS_BULLMQ_CLIENT, RedisModule } from "./infrastructure/redis/redis.m
     HealthModule,
     AccountModule,
     CatalogHttpModule,
+    RecommendationsHttpModule,
   ],
 })
 export class ApiModule {}
