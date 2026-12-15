@@ -25,6 +25,7 @@ Next.js 15 App Router web frontend deployed to Vercel (`fra1`). Handles public S
 | `src/components/feed/` | `HomeFeed` (signed out editorial hero + 8 poster preview, onboarding redirect, `MovieCard` grid with 2 line AI reasons, 2s job polling) mounted at `/` |
 | `src/components/imports/` | `LetterboxdImportCard` (2 MiB client guard, `FormData` CSV upload, 2s job polling, matched/unmatched/skipped summary) mounted on `/onboarding` and `/account` |
 | `src/components/library/` | `useMovieLibraryMutation` (optimistic Watchlist/Watched/Dismiss mutations with `onSuccess` Undo and cross cache invalidation) and `WatchlistView` mounted at `/watchlist` |
+| `src/components/vibe/` | `VibeSearchView` (natural language prompt bar, 6 starter chips, `excludeSeen` toggle, staged loading, `MovieCard` grid, Recent vibes strip) mounted at `/vibe` |
 
 ## Commands
 
@@ -65,5 +66,6 @@ pnpm --filter @movie-app/web typecheck
 - [0007. Import Letterboxd ratings CSV into taste profiles and feed](../../docs/specs/0007-letterboxd-csv-import/index.md)
 - [0008. Watchlist, watched, and dismiss actions](../../docs/specs/0008-watchlist-watched-dismiss-actions/index.md)
 - [0009. Movie detail page](../../docs/specs/0009-movie-detail-page/index.md)
+- [0010. Natural language vibe search](../../docs/specs/0010-vibe-search/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

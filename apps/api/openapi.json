@@ -1710,6 +1710,259 @@
           "library"
         ]
       }
+    },
+    "/v1/vibes/search": {
+      "post": {
+        "operationId": "VibesController_searchByVibe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VibeSearchRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VibeSearchDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search for movies matching a natural language mood, setting, or feeling",
+        "tags": [
+          "vibes"
+        ]
+      }
+    },
+    "/v1/vibes/history": {
+      "get": {
+        "operationId": "VibesController_getHistory",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VibeHistoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the signed in user's recent vibe searches and remaining daily quota",
+        "tags": [
+          "vibes"
+        ]
+      }
+    },
+    "/v1/vibes/{id}": {
+      "get": {
+        "operationId": "VibesController_getSearchById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VibeSearchDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reopen a past vibe search owned by the signed in user with live library statuses",
+        "tags": [
+          "vibes"
+        ]
+      }
     }
   },
   "info": {
@@ -3254,6 +3507,173 @@
         "required": [
           "movieId",
           "status"
+        ]
+      },
+      "VibeSearchRequestDto": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "description": "Natural language mood, setting, or feeling to search for",
+            "example": "Rainy night neo noir in Tokyo"
+          },
+          "excludeSeen": {
+            "type": "boolean",
+            "description": "Hide movies the user has already marked watched or dismissed",
+            "default": true
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      },
+      "VibeSearchResultItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rank": {
+            "type": "number",
+            "example": 1
+          },
+          "reason": {
+            "type": "string",
+            "example": "Neon drenched rain, lonely hotel rooms, and hypnotic pacing match your Tokyo mood."
+          },
+          "libraryStatus": {
+            "nullable": true,
+            "enum": [
+              "watchlist",
+              "watched",
+              "dismissed"
+            ],
+            "type": "string",
+            "example": null
+          },
+          "movie": {
+            "$ref": "#/components/schemas/RecommendationMovieDto"
+          }
+        },
+        "required": [
+          "id",
+          "rank",
+          "reason",
+          "libraryStatus",
+          "movie"
+        ]
+      },
+      "VibeSearchDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "prompt": {
+            "type": "string",
+            "example": "Rainy night neo noir in Tokyo"
+          },
+          "model": {
+            "type": "string",
+            "example": "gemini-3.8-flash"
+          },
+          "cached": {
+            "type": "boolean",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "filteredOutCount": {
+            "type": "number",
+            "example": 2
+          },
+          "searchesRemainingToday": {
+            "type": "number",
+            "example": 9
+          },
+          "dailySearchLimit": {
+            "type": "number",
+            "example": 10
+          },
+          "imageBaseUrl": {
+            "type": "string",
+            "example": "https://image.tmdb.org/t/p/"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VibeSearchResultItemDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "prompt",
+          "model",
+          "cached",
+          "createdAt",
+          "filteredOutCount",
+          "searchesRemainingToday",
+          "dailySearchLimit",
+          "imageBaseUrl",
+          "items"
+        ]
+      },
+      "VibeSearchSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "prompt": {
+            "type": "string",
+            "example": "Rainy night neo noir in Tokyo"
+          },
+          "resultCount": {
+            "type": "number",
+            "example": 10
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "prompt",
+          "resultCount",
+          "createdAt"
+        ]
+      },
+      "VibeHistoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "searches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VibeSearchSummaryDto"
+            }
+          },
+          "searchesRemainingToday": {
+            "type": "number",
+            "example": 9
+          },
+          "dailySearchLimit": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "searches",
+          "searchesRemainingToday",
+          "dailySearchLimit"
         ]
       }
     }

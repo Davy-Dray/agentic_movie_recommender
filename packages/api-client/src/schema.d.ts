@@ -348,6 +348,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/vibes/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search for movies matching a natural language mood, setting, or feeling */
+        post: operations["VibesController_searchByVibe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vibes/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the signed in user's recent vibe searches and remaining daily quota */
+        get: operations["VibesController_getHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vibes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reopen a past vibe search owned by the signed in user with live library statuses */
+        get: operations["VibesController_getSearchById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -839,6 +890,70 @@ export interface components {
             movieId: string;
             /** @example null */
             status: string | null;
+        };
+        VibeSearchRequestDto: {
+            /**
+             * @description Natural language mood, setting, or feeling to search for
+             * @example Rainy night neo noir in Tokyo
+             */
+            prompt: string;
+            /**
+             * @description Hide movies the user has already marked watched or dismissed
+             * @default true
+             */
+            excludeSeen: boolean;
+        };
+        VibeSearchResultItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 1 */
+            rank: number;
+            /** @example Neon drenched rain, lonely hotel rooms, and hypnotic pacing match your Tokyo mood. */
+            reason: string;
+            /**
+             * @example null
+             * @enum {string|null}
+             */
+            libraryStatus: "watchlist" | "watched" | "dismissed" | null;
+            movie: components["schemas"]["RecommendationMovieDto"];
+        };
+        VibeSearchDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Rainy night neo noir in Tokyo */
+            prompt: string;
+            /** @example gemini-3.8-flash */
+            model: string;
+            /** @example false */
+            cached: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** @example 2 */
+            filteredOutCount: number;
+            /** @example 9 */
+            searchesRemainingToday: number;
+            /** @example 10 */
+            dailySearchLimit: number;
+            /** @example https://image.tmdb.org/t/p/ */
+            imageBaseUrl: string;
+            items: components["schemas"]["VibeSearchResultItemDto"][];
+        };
+        VibeSearchSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Rainy night neo noir in Tokyo */
+            prompt: string;
+            /** @example 10 */
+            resultCount: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        VibeHistoryResponseDto: {
+            searches: components["schemas"]["VibeSearchSummaryDto"][];
+            /** @example 9 */
+            searchesRemainingToday: number;
+            /** @example 10 */
+            dailySearchLimit: number;
         };
     };
     responses: never;
@@ -2030,6 +2145,183 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VibesController_searchByVibe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VibeSearchRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VibeSearchDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VibesController_getHistory: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VibeHistoryResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VibesController_getSearchById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VibeSearchDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

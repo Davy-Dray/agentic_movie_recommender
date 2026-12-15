@@ -29,6 +29,8 @@ import {
   LetterboxdImportResultSummaryDto,
 } from "./recommendations/recommendations.dto";
 import { RecommendationsService } from "./recommendations/recommendations.service";
+import { VibesController } from "./vibes/vibes.controller";
+import { VibesService } from "./vibes/vibes.service";
 
 /**
  * Metadata only module for OpenAPI generation.
@@ -46,6 +48,7 @@ import { RecommendationsService } from "./recommendations/recommendations.servic
     JobsController,
     ImportsController,
     LibraryController,
+    VibesController,
   ],
   providers: [
     {
@@ -78,6 +81,10 @@ import { RecommendationsService } from "./recommendations/recommendations.servic
     },
     {
       provide: LibraryService,
+      useValue: {},
+    },
+    {
+      provide: VibesService,
       useValue: {},
     },
   ],

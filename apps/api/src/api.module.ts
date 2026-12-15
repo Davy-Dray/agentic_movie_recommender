@@ -12,6 +12,7 @@ import { DatabaseModule } from "./infrastructure/database/database.module";
 import { REDIS_BULLMQ_CLIENT, RedisModule } from "./infrastructure/redis/redis.module";
 import { LibraryModule } from "./library/library.module";
 import { RecommendationsHttpModule } from "./recommendations/recommendations-http.module";
+import { VibesModule } from "./vibes/vibes.module";
 
 /**
  * HTTP API module: mounts controllers and BullMQ queue producers only.
@@ -49,6 +50,7 @@ import { RecommendationsHttpModule } from "./recommendations/recommendations-htt
     RecommendationsHttpModule,
     ImportsHttpModule,
     LibraryModule,
+    VibesModule,
   ],
 })
 export class ApiModule {}

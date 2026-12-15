@@ -13,9 +13,11 @@ export type LibraryMoviesPage = components["schemas"]["LibraryMoviesResponseDto"
 export type MovieLibraryState = components["schemas"]["MovieLibraryStateResponseDto"];
 export type RecommendationsFeedData = components["schemas"]["RecommendationsFeedResponseDto"];
 export type RecommendationItem = components["schemas"]["RecommendationItemDto"];
+export type VibeSearchDetail = components["schemas"]["VibeSearchDetailDto"];
 
 export const LIBRARY_QUERY_ROOT = "library";
 export const LIBRARY_MOVIE_QUERY_ROOT = "library-movie";
+export const VIBE_QUERY_ROOT = "vibe";
 
 export function libraryQueryKey(
   userId: string | undefined,
@@ -165,6 +167,22 @@ export function useMovieLibraryMutation(userId: string | undefined) {
         libraryMovieQueryKey(userId, movieId),
         (prev) => (prev ? { ...prev, status: nextStatus } : prev),
       );
+
+      // 4. In place status patch across any cached /vibe search detail queries
+      const cachedVibes = queryClient.getQueriesData<VibeSearchDetail>({
+        queryKey: [VIBE_QUERY_ROOT, userId],
+      });
+      for (const [key, data] of cachedVibes) {
+        if (!data) {
+          continue;
+        }
+        queryClient.setQueryData<VibeSearchDetail>(key, {
+          ...data,
+          items: data.items.map((item) =>
+            item.movie.id === movieId ? { ...item, libraryStatus: nextStatus } : item,
+          ),
+        });
+      }
     },
     [queryClient, userId],
   );
@@ -209,6 +227,7 @@ export function useMovieLibraryMutation(userId: string | undefined) {
         void queryClient.invalidateQueries({ queryKey: ["recommendations", userId] });
         void queryClient.invalidateQueries({ queryKey: [LIBRARY_QUERY_ROOT, userId] });
         void queryClient.invalidateQueries({ queryKey: libraryMovieQueryKey(userId, movieId) });
+        void queryClient.invalidateQueries({ queryKey: [VIBE_QUERY_ROOT, userId] });
 
         const message = buildSuccessMessage(title, previousStatus, nextStatus);
         if (showUndoToast) {
@@ -236,10 +255,26 @@ export function useMovieLibraryMutation(userId: string | undefined) {
           libraryMovieQueryKey(userId, movieId),
           (prev) => (prev ? { ...prev, status: previousStatus } : prev),
         );
+        // Roll back any cached /vibe search detail queries in place
+        const cachedVibes = queryClient.getQueriesData<VibeSearchDetail>({
+          queryKey: [VIBE_QUERY_ROOT, userId],
+        });
+        for (const [key, data] of cachedVibes) {
+          if (!data) {
+            continue;
+          }
+          queryClient.setQueryData<VibeSearchDetail>(key, {
+            ...data,
+            items: data.items.map((item) =>
+              item.movie.id === movieId ? { ...item, libraryStatus: previousStatus } : item,
+            ),
+          });
+        }
         // Reconcile list caches from server instead of restoring a whole list snapshot
         void queryClient.invalidateQueries({ queryKey: ["recommendations", userId] });
         void queryClient.invalidateQueries({ queryKey: [LIBRARY_QUERY_ROOT, userId] });
         void queryClient.invalidateQueries({ queryKey: libraryMovieQueryKey(userId, movieId) });
+        void queryClient.invalidateQueries({ queryKey: [VIBE_QUERY_ROOT, userId] });
         toast.error(err instanceof Error ? err.message : "Could not update movie status");
       }
     },

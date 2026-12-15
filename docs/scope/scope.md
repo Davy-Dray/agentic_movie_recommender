@@ -21,7 +21,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 8 | Letterboxd CSV import | Slice 2 | done |
 | 9 | Watchlist, watched, and dismiss actions | Slice 3 | done |
 | 10 | Movie detail page | Slice 4 | done |
-| 11 | Vibe search | Slice 5 | planned |
+| 11 | Vibe search | Slice 5 | done |
 | 12 | Shareable vibe and watchlist links | Slice 6 | planned |
 | 13 | Public SEO movie and curated vibe pages | Slice 6 | planned |
 | 14 | Product analytics, error monitoring, and legal pages | Slice 7 | planned |
@@ -161,10 +161,17 @@ Give users enough context on any movie to decide whether to watch it tonight: sy
 
 ## Slice 5: Vibe search
 
-### 11. Vibe search · needs a decision
+### 11. Vibe search · done
+spec [0010](../specs/0010-vibe-search/index.md) · code in `apps/api/src/vibes/`, `apps/web/src/components/vibe/`, `apps/web/src/app/vibe/`
 Natural language search where users describe a mood, setting, or feeling and get ranked movie recommendations with tailored reasons, designed to keep AI usage costs predictable.
 **Done when:** submitting a vibe query returns relevant movies with specific reasons tied to the prompt, handles empty or rate limited states cleanly, and keeps per query AI cost bounded.
-- [ ] Design it (spec): `/architect vibe search`
+- [x] Design it (spec): `/architect vibe search`
+- [x] Build it: `/develop vibe search`
+  - [x] Build `VibesModule` (`GeminiVibeService`, `VibesRepository`, `VibesService`, `VibesController` for `POST /v1/vibes/search`, `GET /v1/vibes/history`, `GET /v1/vibes/:id`), wire `ApiModule` and `openapi.ts`, and regenerate `packages/api-client` (`AC-1`, `AC-2`, `AC-3`, `AC-4`, `AC-5`, `AC-7`)
+  - [x] Extend `useMovieLibraryMutation` to patch and invalidate `["vibe", userId]` prefix queries in place (`AC-6`)
+  - [x] Build `/vibe` page (`page.tsx` and `VibeSearchView`) with prompt bar, 6 starter vibe chips, `excludeSeen` toggle, quota badge, staged loading copy, interactive `MovieCard` grid, all seen/quota/error states, and Recent vibes history strip (`AC-6`)
+- [x] Verify it: `/check verify vibe search`
+- [x] Test it: `/test vibe search`
 
 ## Slice 6: Sharing and public discovery
 
