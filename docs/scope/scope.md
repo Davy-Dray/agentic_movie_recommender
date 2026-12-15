@@ -23,7 +23,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 10 | Movie detail page | Slice 4 | done |
 | 11 | Vibe search | Slice 5 | done |
 | 12 | Shareable vibe and watchlist links | Slice 6 | done |
-| 13 | Public SEO movie and curated vibe pages | Slice 6 | planned |
+| 13 | Public SEO movie and curated vibe pages | Slice 6 | in-progress |
 | 14 | Product analytics, error monitoring, and legal pages | Slice 7 | planned |
 
 ## Foundations
@@ -187,10 +187,18 @@ Generate read only public links for a vibe search result or a personal watchlist
 - [x] Verify it: `/check verify shareable vibe and watchlist links`
 - [x] Test it: `/test shareable vibe and watchlist links`
 
-### 13. Public SEO movie and curated vibe pages · needs a decision
+### 13. Public SEO movie and curated vibe pages · in-progress
+spec [0012](../specs/0012-public-seo-curated-vibes/index.md) · code in `apps/api/src/vibes/`, `apps/api/src/catalog/`, `apps/web/src/app/vibes/`, `apps/web/src/app/robots.ts`, `apps/web/src/app/sitemap.ts`, `apps/web/src/lib/seo.ts`
 Public landing page, search indexable movie pages, and curated vibe collection pages so new movie fans discover the app through web search before signing in.
 **Done when:** public landing, movie, and curated vibe pages render fast with SEO metadata, structured data, sitemap, social cards, and clear sign in prompts to personalize recommendations.
-- [ ] Design it (spec): `/architect public seo movie and curated vibe pages`
+- [x] Design it (spec): `/architect public seo movie and curated vibe pages`
+- [x] Build it: `/develop public seo movie and curated vibe pages`
+  - [x] Add public curated vibes and sitemap API endpoints, 8 collection manifest, `seed:vibes` CLI script, and regenerated `packages/api-client` (`AC-1`, `AC-2`, `AC-3`, `AC-8`)
+  - [x] Build site SEO helpers (`site.ts`, `seo.ts`, `<JsonLd />`), `robots.ts`, `sitemap.ts`, `/s/[slug]` `noindex`, and `/movies/[slug]` Open Graph plus `Movie` JSON LD (`AC-4`, `AC-5`, `AC-6`)
+  - [x] Build `/vibes` directory, `/vibes/[slug]` collection pages with `opengraph-image.tsx` and `CollectionPage` JSON LD, and `/vibe?prompt=` prefill handoff (`AC-7`)
+  - [x] Convert `/` to an async Server Component with root `opengraph-image.tsx`, `WebSite` JSON LD, and immediate editorial landing hydration in `HomeFeed` (`AC-8`)
+- [ ] Verify it: `/check verify public seo movie and curated vibe pages`
+- [ ] Test it: `/test public seo movie and curated vibe pages`
 
 ## Slice 7: Launch readiness
 

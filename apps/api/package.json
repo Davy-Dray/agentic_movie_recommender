@@ -10,6 +10,8 @@
     "start:worker": "node dist/worker.js",
     "seed:catalog": "nest build && node dist/catalog/seed-catalog.cli.js",
     "seed:catalog:prod": "node dist/catalog/seed-catalog.cli.js",
+    "seed:vibes": "nest build && node dist/vibes/seed-vibes.cli.js",
+    "seed:vibes:prod": "node dist/vibes/seed-vibes.cli.js",
     "typecheck": "tsc --noEmit",
     "openapi": "nest build && node dist/openapi.js"
   },

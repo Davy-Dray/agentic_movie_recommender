@@ -24,6 +24,7 @@ import {
   MovieRegionQueryDto,
   MovieSearchQueryDto,
   MovieSearchResponseDto,
+  MovieSitemapResponseDto,
   MovieTmdbIdParamDto,
 } from "./catalog.dto";
 import { CatalogService } from "./catalog.service";
@@ -65,6 +66,18 @@ export class MoviesController {
   ): Promise<MovieDetailDto> {
     const region = query.region ?? user.region;
     return this.catalogService.getOrFetchMovieByTmdbId(params.tmdbId, region);
+  }
+
+  @Get("sitemap")
+  @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 60 } })
+  @ApiOperation({
+    summary: "List cached movie slugs and update timestamps for public sitemap generation",
+  })
+  @ApiOkResponse({ type: MovieSitemapResponseDto })
+  @ApiTooManyRequestsResponse({ type: ErrorResponseDto })
+  async getSitemap(): Promise<MovieSitemapResponseDto> {
+    return this.catalogService.getSitemapMovies();
   }
 
   @Get(":idOrSlug")

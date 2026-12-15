@@ -16,8 +16,12 @@ import {
 } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
 import { CurrentUser } from "../common/decorators/current-user.decorator";
+import { Public } from "../common/decorators/public.decorator";
 import { ErrorResponseDto } from "../common/dto/error-response.dto";
 import {
+  CuratedVibeDetailDto,
+  CuratedVibeListResponseDto,
+  CuratedVibeSlugParamDto,
   VibeHistoryQueryDto,
   VibeHistoryResponseDto,
   VibeSearchDetailDto,
@@ -26,12 +30,12 @@ import {
 import { VibesService } from "./vibes.service";
 
 @ApiTags("vibes")
-@ApiBearerAuth()
 @Controller("vibes")
 export class VibesController {
   constructor(private readonly vibesService: VibesService) {}
 
   @Post("search")
+  @ApiBearerAuth()
   @Throttle({ default: { limit: 15, ttl: 60_000 } })
   @ApiOperation({
     summary: "Search for movies matching a natural language mood, setting, or feeling",
@@ -50,6 +54,7 @@ export class VibesController {
   }
 
   @Get("history")
+  @ApiBearerAuth()
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
     summary: "List the signed in user's recent vibe searches and remaining daily quota",
@@ -66,7 +71,35 @@ export class VibesController {
     return this.vibesService.getHistory(user.id, query.limit);
   }
 
+  @Get("curated")
+  @Public()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  @ApiOperation({
+    summary: "List published curated vibe collections for public discovery and sitemap generation",
+  })
+  @ApiOkResponse({ type: CuratedVibeListResponseDto })
+  @ApiTooManyRequestsResponse({ type: ErrorResponseDto })
+  listCuratedVibes(): Promise<CuratedVibeListResponseDto> {
+    return this.vibesService.listCuratedVibes();
+  }
+
+  @Get("curated/:slug")
+  @Public()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  @ApiOperation({
+    summary: "Get a published curated vibe collection and its ranked movies by slug",
+  })
+  @ApiParam({ name: "slug", example: "rainy-night-neo-noir-tokyo" })
+  @ApiOkResponse({ type: CuratedVibeDetailDto })
+  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiTooManyRequestsResponse({ type: ErrorResponseDto })
+  getCuratedVibeBySlug(@Param() params: CuratedVibeSlugParamDto): Promise<CuratedVibeDetailDto> {
+    return this.vibesService.getCuratedVibeBySlug(params.slug);
+  }
+
   @Get(":id")
+  @ApiBearerAuth()
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
     summary: "Reopen a past vibe search owned by the signed in user with live library statuses",

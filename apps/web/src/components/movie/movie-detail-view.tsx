@@ -600,9 +600,18 @@ export function MovieDetailView({ movie }: MovieDetailViewProps) {
       ) : null}
 
       {/* Required TMDB & JustWatch attribution */}
-      <footer className="border-t border-border-subtle pt-4 text-xs leading-relaxed text-ink-muted">
-        <p>{movie.attribution.tmdb}</p>
-        <p>{movie.attribution.justWatch}</p>
+      <footer className="flex flex-col gap-3 border-t border-border-subtle pt-4 text-xs leading-relaxed text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p>{movie.attribution.tmdb}</p>
+          <p>{movie.attribution.justWatch}</p>
+        </div>
+        <Link
+          href="/vibes"
+          prefetch={false}
+          className="inline-flex min-h-9 shrink-0 items-center text-xs font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          Explore curated movie vibes
+        </Link>
       </footer>
     </article>
   );

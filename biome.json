@@ -69,6 +69,7 @@
     {
       "includes": [
         "apps/web/src/app/**/{page,layout,loading,error,not-found,template,default,global-error,opengraph-image}.tsx",
+        "apps/web/src/app/{robots,sitemap}.ts",
         "**/*.config.{ts,mts,js,mjs,cjs}"
       ],
       "linter": {

@@ -2,6 +2,7 @@ import {
   and,
   asc,
   type DbConnection,
+  desc,
   eq,
   type Genre,
   gte,
@@ -394,5 +395,20 @@ export class CatalogRepository {
       .where(sql`${schema.users.id} = ${userId} AND ${schema.users.deletedAt} IS NULL`)
       .limit(1);
     return row?.region ?? null;
+  }
+
+  async listSitemapMovies(limit = 5000): Promise<Array<{ slug: string; updatedAt: Date }>> {
+    return this.dbConn.db
+      .select({
+        slug: schema.movies.slug,
+        updatedAt: schema.movies.updatedAt,
+      })
+      .from(schema.movies)
+      .orderBy(
+        sql`${schema.movies.popularity} DESC NULLS LAST`,
+        desc(schema.movies.updatedAt),
+        asc(schema.movies.slug),
+      )
+      .limit(limit);
   }
 }

@@ -490,6 +490,38 @@
         ]
       }
     },
+    "/v1/movies/sitemap": {
+      "get": {
+        "operationId": "MoviesController_getSitemap",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieSitemapResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List cached movie slugs and update timestamps for public sitemap generation",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
     "/v1/movies/{idOrSlug}": {
       "get": {
         "operationId": "MoviesController_getByIdOrSlug",
@@ -1877,6 +1909,102 @@
         ]
       }
     },
+    "/v1/vibes/curated": {
+      "get": {
+        "operationId": "VibesController_listCuratedVibes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CuratedVibeListResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List published curated vibe collections for public discovery and sitemap generation",
+        "tags": [
+          "vibes"
+        ]
+      }
+    },
+    "/v1/vibes/curated/{slug}": {
+      "get": {
+        "operationId": "VibesController_getCuratedVibeBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "URL slug of a published curated vibe collection",
+            "schema": {
+              "maxLength": 120,
+              "example": "rainy-night-neo-noir-tokyo",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CuratedVibeDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get a published curated vibe collection and its ranked movies by slug",
+        "tags": [
+          "vibes"
+        ]
+      }
+    },
     "/v1/vibes/{id}": {
       "get": {
         "operationId": "VibesController_getSearchById",
@@ -2886,6 +3014,37 @@
           "availability",
           "imageBaseUrl",
           "attribution"
+        ]
+      },
+      "MovieSitemapItemDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "dune-part-two-693134"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "slug",
+          "updatedAt"
+        ]
+      },
+      "MovieSitemapResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovieSitemapItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "OnboardingMovieDto": {
@@ -3965,6 +4124,148 @@
           "searches",
           "searchesRemainingToday",
           "dailySearchLimit"
+        ]
+      },
+      "CuratedVibeSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "rainy-night-neo-noir-tokyo"
+          },
+          "title": {
+            "type": "string",
+            "example": "Rainy Night Neo Noir in Tokyo"
+          },
+          "description": {
+            "type": "string",
+            "example": "Neon reflections, quiet hotel lobbies, and hypnotic late night cinema set in rain soaked cities."
+          },
+          "prompt": {
+            "type": "string",
+            "example": "Rainy night neo noir in Tokyo"
+          },
+          "movieCount": {
+            "type": "number",
+            "example": 9
+          },
+          "previewPosters": {
+            "description": "Up to 4 ordered TMDB poster_path values for collage previews",
+            "example": [
+              "/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "description",
+          "prompt",
+          "movieCount",
+          "previewPosters",
+          "updatedAt"
+        ]
+      },
+      "CuratedVibeListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CuratedVibeSummaryDto"
+            }
+          },
+          "imageBaseUrl": {
+            "type": "string",
+            "example": "https://image.tmdb.org/t/p/"
+          }
+        },
+        "required": [
+          "items",
+          "imageBaseUrl"
+        ]
+      },
+      "CuratedVibeMovieItemDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number",
+            "example": 1
+          },
+          "reason": {
+            "type": "string",
+            "example": "Neon drenched rain, lonely hotel rooms, and hypnotic pacing capture late night Tokyo."
+          },
+          "movie": {
+            "$ref": "#/components/schemas/RecommendationMovieDto"
+          }
+        },
+        "required": [
+          "rank",
+          "reason",
+          "movie"
+        ]
+      },
+      "CuratedVibeDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "rainy-night-neo-noir-tokyo"
+          },
+          "title": {
+            "type": "string",
+            "example": "Rainy Night Neo Noir in Tokyo"
+          },
+          "description": {
+            "type": "string",
+            "example": "Neon reflections, quiet hotel lobbies, and hypnotic late night cinema set in rain soaked cities."
+          },
+          "prompt": {
+            "type": "string",
+            "example": "Rainy night neo noir in Tokyo"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "imageBaseUrl": {
+            "type": "string",
+            "example": "https://image.tmdb.org/t/p/"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CuratedVibeMovieItemDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "description",
+          "prompt",
+          "updatedAt",
+          "imageBaseUrl",
+          "items"
         ]
       },
       "CreateShareLinkDto": {

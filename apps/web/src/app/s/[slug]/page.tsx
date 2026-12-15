@@ -25,6 +25,10 @@ export async function generateMetadata({
     return {
       title: "Shared list · Reel",
       description: "Browse shared movie watchlists and vibe recommendations on Reel.",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 
@@ -40,7 +44,12 @@ export async function generateMetadata({
   return {
     title: `${displayTitle} · Reel`,
     description,
+    robots: {
+      index: false,
+      follow: false,
+    },
     openGraph: {
+      siteName: "Reel",
       title: `${displayTitle} · Reel`,
       description,
       type: "website",

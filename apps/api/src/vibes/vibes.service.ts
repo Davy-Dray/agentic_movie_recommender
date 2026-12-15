@@ -31,6 +31,8 @@ import {
   VIBE_RESOLUTION_BATCH_SIZE,
 } from "./vibes.constants";
 import type {
+  CuratedVibeDetailDto,
+  CuratedVibeListResponseDto,
   VibeHistoryResponseDto,
   VibeSearchDetailDto,
   VibeSearchRequestDto,
@@ -195,6 +197,57 @@ export class VibesService {
       filteredOutCount: 0,
       searchesRemainingToday: Math.max(0, DAILY_VIBE_SEARCH_LIMIT - usedToday),
     });
+  }
+
+  async listCuratedVibes(): Promise<CuratedVibeListResponseDto> {
+    const rows = await this.repo.listPublishedCuratedVibes();
+    return {
+      imageBaseUrl: TMDB_IMAGE_BASE_URL,
+      items: rows.map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        description: row.description,
+        prompt: row.prompt,
+        movieCount: row.movieCount,
+        previewPosters: row.previewPosters,
+        updatedAt: row.updatedAt.toISOString(),
+      })),
+    };
+  }
+
+  async getCuratedVibeBySlug(slug: string): Promise<CuratedVibeDetailDto> {
+    const hydrated = await this.repo.getPublishedCuratedVibeBySlug(slug);
+    if (!hydrated) {
+      throw new NotFoundException({
+        code: "CURATED_VIBE_NOT_FOUND",
+        message: "Curated vibe collection not found",
+      });
+    }
+
+    return {
+      id: hydrated.id,
+      slug: hydrated.slug,
+      title: hydrated.title,
+      description: hydrated.description,
+      prompt: hydrated.prompt,
+      updatedAt: hydrated.updatedAt.toISOString(),
+      imageBaseUrl: TMDB_IMAGE_BASE_URL,
+      items: hydrated.items.map((item) => ({
+        rank: item.rank,
+        reason: item.reason,
+        movie: {
+          id: item.movie.id,
+          tmdbId: item.movie.tmdbId,
+          slug: item.movie.slug,
+          title: item.movie.title,
+          releaseYear: item.movie.releaseYear,
+          runtimeMinutes: item.movie.runtimeMinutes,
+          posterPath: item.movie.posterPath,
+          genres: item.genres,
+        },
+      })),
+    };
   }
 
   private async generateAndResolveCandidates(

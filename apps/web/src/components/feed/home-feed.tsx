@@ -2,7 +2,7 @@
 
 import type { components } from "@movie-app/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, Compass, Film, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowRight, Bookmark, Compass, Film, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -19,10 +19,17 @@ import { PosterImage } from "@/components/movie/poster-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CuratedVibeCard } from "@/components/vibes/curated-vibe-card";
 import { getAuthedApiClient, getPublicApiClient } from "@/lib/api";
 
 type OnboardingPreviewResponse = components["schemas"]["OnboardingPreviewResponseDto"];
+type CuratedVibeListResponse = components["schemas"]["CuratedVibeListResponseDto"];
 type BackgroundJob = components["schemas"]["BackgroundJobDto"];
+
+export interface HomeFeedProps {
+  initialPreview?: OnboardingPreviewResponse | null;
+  initialCuratedVibes?: CuratedVibeListResponse | null;
+}
 
 const STAGE_LABELS: Record<string, string> = {
   queued: "Preparing your taste profile...",
@@ -49,7 +56,10 @@ function extractApiError(error: unknown, fallback: string): string {
   return fallback;
 }
 
-export function HomeFeed() {
+export function HomeFeed({
+  initialPreview = null,
+  initialCuratedVibes = null,
+}: HomeFeedProps = {}) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user, loading: authLoading } = useSupabaseUser();
@@ -67,10 +77,13 @@ export function HomeFeed() {
     }
   }, [authLoading, user, meQuery.data, router]);
 
-  // Public starter deck preview for signed out visitors
+  const hasInitialPreview = Boolean(initialPreview && initialPreview.movies.length > 0);
+  // Public starter deck preview for signed out visitors (hydrated from SSR when available)
   const previewQuery = useQuery<OnboardingPreviewResponse>({
     queryKey: ["onboarding-preview"],
     enabled: !authLoading && !user,
+    initialData: hasInitialPreview && initialPreview ? initialPreview : undefined,
+    initialDataUpdatedAt: hasInitialPreview ? undefined : 0,
     queryFn: async () => {
       const client = getPublicApiClient();
       const { data, error } = await client.GET("/v1/onboarding/preview");
@@ -169,8 +182,8 @@ export function HomeFeed() {
     },
   });
 
-  // 1. Neutral loading skeleton (prevents signed out hero flash)
-  if (authLoading || (user && meQuery.isPending)) {
+  // 1. Signed in profile loading skeleton
+  if (user && meQuery.isPending) {
     return (
       <section className="space-y-6 py-4">
         <div className="space-y-2">
@@ -199,11 +212,14 @@ export function HomeFeed() {
     );
   }
 
-  // 3. Signed out editorial welcome hero
+  // 3. Signed out editorial landing (rendered immediately on SSR and initial paint for crawlers)
   if (!user) {
-    const previewMovies = previewQuery.data?.movies ?? [];
+    const previewMovies = previewQuery.data?.movies ?? initialPreview?.movies ?? [];
+    const featuredVibes = (initialCuratedVibes?.items ?? []).slice(0, 4);
+    const curatedImageBaseUrl = initialCuratedVibes?.imageBaseUrl ?? "https://image.tmdb.org/t/p/";
+
     return (
-      <section className="space-y-10 py-6 sm:py-12">
+      <section className="space-y-12 py-6 sm:py-12">
         <div className="max-w-2xl space-y-5">
           <Badge variant="default">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -217,19 +233,53 @@ export function HomeFeed() {
             personalized watchlist with clear, spoiler free reasons grounded in real cinema.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button asChild size="lg">
+            <Button asChild size="lg" className="min-h-11">
               <Link href="/sign-in" prefetch={false}>
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 Sign in to personalize
               </Link>
             </Button>
-            <Button asChild variant="outline" size="lg">
+            <Button asChild variant="outline" size="lg" className="min-h-11">
               <Link href="/sign-up" prefetch={false}>
                 Create free account
               </Link>
             </Button>
+            <Button asChild variant="ghost" size="lg" className="min-h-11">
+              <Link href="/vibes" prefetch={false}>
+                Browse curated vibes
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
           </div>
         </div>
+
+        {featuredVibes.length > 0 ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div className="space-y-1">
+                <p className="text-xs font-medium tracking-wider text-ink-muted uppercase">
+                  Curated movie vibes
+                </p>
+                <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">
+                  Start with a mood
+                </h2>
+              </div>
+              <Link
+                href="/vibes"
+                prefetch={false}
+                className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Browse all curated vibes
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {featuredVibes.map((vibe) => (
+                <CuratedVibeCard key={vibe.id} vibe={vibe} imageBaseUrl={curatedImageBaseUrl} />
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         {previewMovies.length > 0 ? (
           <div className="space-y-3">

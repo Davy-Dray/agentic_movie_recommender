@@ -60,12 +60,16 @@ function makeApiError(error: unknown, fallback: string, statusCode?: number): Ap
   return err;
 }
 
-export function VibeSearchView() {
+export interface VibeSearchViewProps {
+  initialPrompt?: string;
+}
+
+export function VibeSearchView({ initialPrompt = "" }: VibeSearchViewProps) {
   const queryClient = useQueryClient();
   const { user, loading: authLoading } = useSupabaseUser();
   const { updateMovieStatus, isMoviePending } = useMovieLibraryMutation(user?.id);
 
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(initialPrompt);
   const [excludeSeen, setExcludeSeen] = useState(true);
   const [activeSearchId, setActiveSearchId] = useState<string | null>(null);
   const [loadingStageIndex, setLoadingStageIndex] = useState(0);

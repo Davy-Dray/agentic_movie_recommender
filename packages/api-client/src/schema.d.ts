@@ -108,6 +108,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/movies/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List cached movie slugs and update timestamps for public sitemap generation */
+        get: operations["MoviesController_getSitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/movies/{idOrSlug}": {
         parameters: {
             query?: never;
@@ -374,6 +391,40 @@ export interface paths {
         };
         /** List the signed in user's recent vibe searches and remaining daily quota */
         get: operations["VibesController_getHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vibes/curated": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published curated vibe collections for public discovery and sitemap generation */
+        get: operations["VibesController_listCuratedVibes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vibes/curated/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a published curated vibe collection and its ranked movies by slug */
+        get: operations["VibesController_getCuratedVibeBySlug"];
         put?: never;
         post?: never;
         delete?: never;
@@ -662,6 +713,15 @@ export interface components {
             /** @example https://image.tmdb.org/t/p/ */
             imageBaseUrl: string;
             attribution: components["schemas"]["CatalogAttributionDto"];
+        };
+        MovieSitemapItemDto: {
+            /** @example dune-part-two-693134 */
+            slug: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        MovieSitemapResponseDto: {
+            items: components["schemas"]["MovieSitemapItemDto"][];
         };
         OnboardingMovieDto: {
             /** Format: uuid */
@@ -1006,6 +1066,58 @@ export interface components {
             searchesRemainingToday: number;
             /** @example 10 */
             dailySearchLimit: number;
+        };
+        CuratedVibeSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example rainy-night-neo-noir-tokyo */
+            slug: string;
+            /** @example Rainy Night Neo Noir in Tokyo */
+            title: string;
+            /** @example Neon reflections, quiet hotel lobbies, and hypnotic late night cinema set in rain soaked cities. */
+            description: string;
+            /** @example Rainy night neo noir in Tokyo */
+            prompt: string;
+            /** @example 9 */
+            movieCount: number;
+            /**
+             * @description Up to 4 ordered TMDB poster_path values for collage previews
+             * @example [
+             *       "/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg"
+             *     ]
+             */
+            previewPosters: string[];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CuratedVibeListResponseDto: {
+            items: components["schemas"]["CuratedVibeSummaryDto"][];
+            /** @example https://image.tmdb.org/t/p/ */
+            imageBaseUrl: string;
+        };
+        CuratedVibeMovieItemDto: {
+            /** @example 1 */
+            rank: number;
+            /** @example Neon drenched rain, lonely hotel rooms, and hypnotic pacing capture late night Tokyo. */
+            reason: string;
+            movie: components["schemas"]["RecommendationMovieDto"];
+        };
+        CuratedVibeDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example rainy-night-neo-noir-tokyo */
+            slug: string;
+            /** @example Rainy Night Neo Noir in Tokyo */
+            title: string;
+            /** @example Neon reflections, quiet hotel lobbies, and hypnotic late night cinema set in rain soaked cities. */
+            description: string;
+            /** @example Rainy night neo noir in Tokyo */
+            prompt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @example https://image.tmdb.org/t/p/ */
+            imageBaseUrl: string;
+            items: components["schemas"]["CuratedVibeMovieItemDto"][];
         };
         CreateShareLinkDto: {
             /** @enum {string} */
@@ -1406,6 +1518,33 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MoviesController_getSitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieSitemapResponseDto"];
+                };
+            };
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2371,6 +2510,79 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VibesController_listCuratedVibes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CuratedVibeListResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VibesController_getCuratedVibeBySlug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description URL slug of a published curated vibe collection */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CuratedVibeDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

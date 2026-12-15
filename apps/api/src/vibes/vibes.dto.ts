@@ -5,6 +5,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -147,4 +148,104 @@ export class VibeHistoryResponseDto {
 
   @ApiProperty({ example: 10 })
   dailySearchLimit!: number;
+}
+
+export const CURATED_VIBE_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export class CuratedVibeSlugParamDto {
+  @ApiProperty({
+    description: "URL slug of a published curated vibe collection",
+    example: "rainy-night-neo-noir-tokyo",
+    maxLength: 120,
+  })
+  @IsString()
+  @MaxLength(120)
+  @Matches(CURATED_VIBE_SLUG_REGEX, {
+    message: "slug must be a lowercase kebab-case identifier",
+  })
+  slug!: string;
+}
+
+export class CuratedVibeSummaryDto {
+  @ApiProperty({ format: "uuid" })
+  id!: string;
+
+  @ApiProperty({ example: "rainy-night-neo-noir-tokyo" })
+  slug!: string;
+
+  @ApiProperty({ example: "Rainy Night Neo Noir in Tokyo" })
+  title!: string;
+
+  @ApiProperty({
+    example:
+      "Neon reflections, quiet hotel lobbies, and hypnotic late night cinema set in rain soaked cities.",
+  })
+  description!: string;
+
+  @ApiProperty({ example: "Rainy night neo noir in Tokyo" })
+  prompt!: string;
+
+  @ApiProperty({ example: 9 })
+  movieCount!: number;
+
+  @ApiProperty({
+    type: [String],
+    description: "Up to 4 ordered TMDB poster_path values for collage previews",
+    example: ["/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg"],
+  })
+  previewPosters!: string[];
+
+  @ApiProperty({ format: "date-time" })
+  updatedAt!: string;
+}
+
+export class CuratedVibeListResponseDto {
+  @ApiProperty({ type: [CuratedVibeSummaryDto] })
+  items!: CuratedVibeSummaryDto[];
+
+  @ApiProperty({ example: "https://image.tmdb.org/t/p/" })
+  imageBaseUrl!: string;
+}
+
+export class CuratedVibeMovieItemDto {
+  @ApiProperty({ example: 1 })
+  rank!: number;
+
+  @ApiProperty({
+    example:
+      "Neon drenched rain, lonely hotel rooms, and hypnotic pacing capture late night Tokyo.",
+  })
+  reason!: string;
+
+  @ApiProperty({ type: RecommendationMovieDto })
+  movie!: RecommendationMovieDto;
+}
+
+export class CuratedVibeDetailDto {
+  @ApiProperty({ format: "uuid" })
+  id!: string;
+
+  @ApiProperty({ example: "rainy-night-neo-noir-tokyo" })
+  slug!: string;
+
+  @ApiProperty({ example: "Rainy Night Neo Noir in Tokyo" })
+  title!: string;
+
+  @ApiProperty({
+    example:
+      "Neon reflections, quiet hotel lobbies, and hypnotic late night cinema set in rain soaked cities.",
+  })
+  description!: string;
+
+  @ApiProperty({ example: "Rainy night neo noir in Tokyo" })
+  prompt!: string;
+
+  @ApiProperty({ format: "date-time" })
+  updatedAt!: string;
+
+  @ApiProperty({ example: "https://image.tmdb.org/t/p/" })
+  imageBaseUrl!: string;
+
+  @ApiProperty({ type: [CuratedVibeMovieItemDto] })
+  items!: CuratedVibeMovieItemDto[];
 }

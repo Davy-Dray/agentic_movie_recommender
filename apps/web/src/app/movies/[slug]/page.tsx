@@ -1,49 +1,12 @@
-import type { components } from "@movie-app/api-client";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache } from "react";
 import { MovieDetailError } from "@/components/movie/movie-detail-error";
 import { MovieDetailView } from "@/components/movie/movie-detail-view";
-import { getApiBaseUrl } from "@/lib/api";
-
-type MovieDetail = components["schemas"]["MovieDetailDto"];
-
-type FetchMovieResult =
-  | { kind: "ok"; movie: MovieDetail }
-  | { kind: "not_found" }
-  | { kind: "error"; message: string };
-
-const SSR_TIMEOUT_MS = 8_000;
-
-const fetchMovieBySlug = cache(async (slug: string): Promise<FetchMovieResult> => {
-  const baseUrl = getApiBaseUrl().replace(/\/$/, "");
-  const url = `${baseUrl}/v1/movies/${encodeURIComponent(slug)}?region=US`;
-
-  try {
-    const res = await fetch(url, {
-      next: { revalidate: 300 },
-      signal: AbortSignal.timeout(SSR_TIMEOUT_MS),
-    });
-
-    if (res.status === 404) {
-      return { kind: "not_found" };
-    }
-    if (!res.ok) {
-      return {
-        kind: "error",
-        message: "The movie catalog is temporarily unavailable. Please try again shortly.",
-      };
-    }
-
-    const movie = (await res.json()) as MovieDetail;
-    return { kind: "ok", movie };
-  } catch {
-    return {
-      kind: "error",
-      message: "Could not reach the movie catalog right now. Please try again in a moment.",
-    };
-  }
-});
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildMovieJsonLd } from "@/lib/json-ld";
+import { fetchMovieBySlug } from "@/lib/public-movie";
+import { buildPageMetadata } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -66,11 +29,21 @@ export async function generateMetadata({
     : `${movie.title} · Reel`;
   const description =
     movie.overview?.trim() || `See cast, runtime, and where to stream ${movie.title} on Reel.`;
+  const imageBase = movie.imageBaseUrl.replace(/\/+$/, "");
+  const ogImageUrl = movie.backdropPath
+    ? `${imageBase}/w1280${movie.backdropPath}`
+    : movie.posterPath
+      ? `${imageBase}/w780${movie.posterPath}`
+      : null;
 
-  return {
+  return buildPageMetadata({
     title,
     description,
-  };
+    canonicalPath: `/movies/${movie.slug}`,
+    ogType: "video.movie",
+    ogImageUrl,
+    ogImageAlt: movie.title,
+  });
 }
 
 export default async function MovieDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -85,5 +58,12 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
     return <MovieDetailError description={result.message} />;
   }
 
-  return <MovieDetailView movie={result.movie} />;
+  const siteUrl = getSiteUrl();
+
+  return (
+    <>
+      <JsonLd data={buildMovieJsonLd(result.movie, siteUrl)} />
+      <MovieDetailView movie={result.movie} />
+    </>
+  );
 }

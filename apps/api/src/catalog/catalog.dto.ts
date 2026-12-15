@@ -287,3 +287,16 @@ export class MovieTmdbIdParamDto {
   @Max(MAX_INT32)
   tmdbId!: number;
 }
+
+export class MovieSitemapItemDto {
+  @ApiProperty({ example: "dune-part-two-693134" })
+  slug!: string;
+
+  @ApiProperty({ format: "date-time" })
+  updatedAt!: string;
+}
+
+export class MovieSitemapResponseDto {
+  @ApiProperty({ type: [MovieSitemapItemDto] })
+  items!: MovieSitemapItemDto[];
+}

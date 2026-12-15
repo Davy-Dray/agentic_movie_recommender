@@ -39,6 +39,34 @@ export interface VibeHistoryRow {
   createdAt: Date;
 }
 
+export interface CuratedVibeSummaryRow {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  prompt: string;
+  movieCount: number;
+  previewPosters: string[];
+  updatedAt: Date;
+}
+
+export interface HydratedCuratedVibeMovieRow {
+  rank: number;
+  reason: string;
+  movie: Movie;
+  genres: Genre[];
+}
+
+export interface HydratedCuratedVibe {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  prompt: string;
+  updatedAt: Date;
+  items: HydratedCuratedVibeMovieRow[];
+}
+
 export type PersistVibeSearchOutcome =
   | { status: "ok"; searchId: string; createdAt: Date; searchesRemainingToday: number }
   | { status: "user_inactive" }
@@ -226,5 +254,114 @@ export class VibesRepository {
       .limit(limit);
 
     return rows;
+  }
+
+  async listPublishedCuratedVibes(): Promise<CuratedVibeSummaryRow[]> {
+    const vibes = await this.dbConn.db
+      .select()
+      .from(schema.curatedVibes)
+      .where(eq(schema.curatedVibes.isPublished, true))
+      .orderBy(asc(schema.curatedVibes.createdAt), asc(schema.curatedVibes.slug));
+
+    if (vibes.length === 0) {
+      return [];
+    }
+
+    const vibeIds = vibes.map((v) => v.id);
+    const movieRows = await this.dbConn.db
+      .select({
+        curatedVibeId: schema.curatedVibeMovies.curatedVibeId,
+        posterPath: schema.movies.posterPath,
+      })
+      .from(schema.curatedVibeMovies)
+      .innerJoin(schema.movies, eq(schema.curatedVibeMovies.movieId, schema.movies.id))
+      .where(inArray(schema.curatedVibeMovies.curatedVibeId, vibeIds))
+      .orderBy(asc(schema.curatedVibeMovies.rank));
+
+    const counts = new Map<string, number>();
+    const posters = new Map<string, string[]>();
+
+    for (const row of movieRows) {
+      counts.set(row.curatedVibeId, (counts.get(row.curatedVibeId) ?? 0) + 1);
+      if (row.posterPath) {
+        const list = posters.get(row.curatedVibeId) ?? [];
+        if (list.length < 4) {
+          list.push(row.posterPath);
+          posters.set(row.curatedVibeId, list);
+        }
+      }
+    }
+
+    return vibes.map((vibe) => ({
+      id: vibe.id,
+      slug: vibe.slug,
+      title: vibe.title,
+      description: vibe.description,
+      prompt: vibe.prompt,
+      movieCount: counts.get(vibe.id) ?? 0,
+      previewPosters: posters.get(vibe.id) ?? [],
+      updatedAt: vibe.updatedAt,
+    }));
+  }
+
+  async getPublishedCuratedVibeBySlug(slug: string): Promise<HydratedCuratedVibe | null> {
+    const [vibe] = await this.dbConn.db
+      .select()
+      .from(schema.curatedVibes)
+      .where(and(eq(schema.curatedVibes.slug, slug), eq(schema.curatedVibes.isPublished, true)))
+      .limit(1);
+
+    if (!vibe) {
+      return null;
+    }
+
+    const movieRows = await this.dbConn.db
+      .select({
+        rank: schema.curatedVibeMovies.rank,
+        reason: schema.curatedVibeMovies.reason,
+        movie: schema.movies,
+      })
+      .from(schema.curatedVibeMovies)
+      .innerJoin(schema.movies, eq(schema.curatedVibeMovies.movieId, schema.movies.id))
+      .where(eq(schema.curatedVibeMovies.curatedVibeId, vibe.id))
+      .orderBy(asc(schema.curatedVibeMovies.rank));
+
+    const genresByMovieId = new Map<string, Genre[]>();
+    if (movieRows.length > 0) {
+      const movieIds = movieRows.map((row) => row.movie.id);
+      const joinRows = await this.dbConn.db
+        .select({
+          movieId: schema.movieGenres.movieId,
+          genre: schema.genres,
+        })
+        .from(schema.movieGenres)
+        .innerJoin(schema.genres, eq(schema.movieGenres.genreId, schema.genres.id))
+        .where(inArray(schema.movieGenres.movieId, movieIds))
+        .orderBy(asc(schema.genres.name));
+
+      for (const row of joinRows) {
+        const list = genresByMovieId.get(row.movieId);
+        if (list) {
+          list.push(row.genre);
+        } else {
+          genresByMovieId.set(row.movieId, [row.genre]);
+        }
+      }
+    }
+
+    return {
+      id: vibe.id,
+      slug: vibe.slug,
+      title: vibe.title,
+      description: vibe.description,
+      prompt: vibe.prompt,
+      updatedAt: vibe.updatedAt,
+      items: movieRows.map((row) => ({
+        rank: row.rank,
+        reason: row.reason,
+        movie: row.movie,
+        genres: genresByMovieId.get(row.movie.id) ?? [],
+      })),
+    };
   }
 }

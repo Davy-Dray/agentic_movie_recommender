@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { Providers } from "@/components/providers";
+import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -20,9 +21,23 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Reel — Personalized Movie Recommendations",
+  metadataBase: new URL(getSiteUrl()),
+  title: "Reel · Personalized Movie Recommendations",
   description:
-    "Personalized movie recommendations with clear reasons and natural language vibe search.",
+    "Personalized movie recommendations with clear reasons, curated movie vibes, and natural language vibe search.",
+  openGraph: {
+    siteName: "Reel",
+    type: "website",
+    title: "Reel · Personalized Movie Recommendations",
+    description:
+      "Personalized movie recommendations with clear reasons, curated movie vibes, and natural language vibe search.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Reel · Personalized Movie Recommendations",
+    description:
+      "Personalized movie recommendations with clear reasons, curated movie vibes, and natural language vibe search.",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

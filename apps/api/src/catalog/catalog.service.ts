@@ -29,6 +29,7 @@ import {
   SINGLE_FLIGHT_HTTP_WAIT_MS,
   TMDB_IMAGE_BASE_URL,
 } from "./catalog.constants";
+import type { MovieSitemapResponseDto } from "./catalog.dto";
 import {
   CatalogRepository,
   type MovieWithDetails,
@@ -516,6 +517,15 @@ export class CatalogService {
       },
       imageBaseUrl: TMDB_IMAGE_BASE_URL,
       attribution: { ...CATALOG_ATTRIBUTION },
+    };
+  }
+  async getSitemapMovies(): Promise<MovieSitemapResponseDto> {
+    const rows = await this.repo.listSitemapMovies(5000);
+    return {
+      items: rows.map((row) => ({
+        slug: row.slug,
+        updatedAt: row.updatedAt.toISOString(),
+      })),
     };
   }
 }
