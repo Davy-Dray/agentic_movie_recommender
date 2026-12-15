@@ -14,6 +14,7 @@ import {
   type VibeSearchDetail,
 } from "@/components/library/use-movie-library-mutation";
 import { MovieCard, MovieCardSkeleton } from "@/components/movie/movie-card";
+import { ShareLinkDialog } from "@/components/shares/share-link-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -338,6 +339,14 @@ export function VibeSearchView() {
                 {activeSearch.cached ? " · Instant cache hit" : ""}
               </p>
             </div>
+            {activeSearch.items.length > 0 ? (
+              <ShareLinkDialog
+                targetType="vibe_search"
+                vibeSearchId={activeSearch.id}
+                defaultTitle={activeSearch.prompt}
+                triggerLabel="Share vibe"
+              />
+            ) : null}
           </div>
 
           {activeSearch.items.length > 0 ? (

@@ -29,6 +29,8 @@ import {
   LetterboxdImportResultSummaryDto,
 } from "./recommendations/recommendations.dto";
 import { RecommendationsService } from "./recommendations/recommendations.service";
+import { SharesController } from "./shares/shares.controller";
+import { SharesService } from "./shares/shares.service";
 import { VibesController } from "./vibes/vibes.controller";
 import { VibesService } from "./vibes/vibes.service";
 
@@ -49,6 +51,7 @@ import { VibesService } from "./vibes/vibes.service";
     ImportsController,
     LibraryController,
     VibesController,
+    SharesController,
   ],
   providers: [
     {
@@ -85,6 +88,10 @@ import { VibesService } from "./vibes/vibes.service";
     },
     {
       provide: VibesService,
+      useValue: {},
+    },
+    {
+      provide: SharesService,
       useValue: {},
     },
   ],

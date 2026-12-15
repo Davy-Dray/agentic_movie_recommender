@@ -22,7 +22,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 9 | Watchlist, watched, and dismiss actions | Slice 3 | done |
 | 10 | Movie detail page | Slice 4 | done |
 | 11 | Vibe search | Slice 5 | done |
-| 12 | Shareable vibe and watchlist links | Slice 6 | planned |
+| 12 | Shareable vibe and watchlist links | Slice 6 | done |
 | 13 | Public SEO movie and curated vibe pages | Slice 6 | planned |
 | 14 | Product analytics, error monitoring, and legal pages | Slice 7 | planned |
 
@@ -175,10 +175,17 @@ Natural language search where users describe a mood, setting, or feeling and get
 
 ## Slice 6: Sharing and public discovery
 
-### 12. Shareable vibe and watchlist links
+### 12. Shareable vibe and watchlist links · done
+spec [0011](../specs/0011-shareable-vibe-watchlist-links/index.md) · code in `apps/api/src/shares/`, `apps/web/src/app/s/[slug]/`, `apps/web/src/components/shares/`, `apps/web/src/lib/public-share.ts`
 Generate read only public links for a vibe search result or a personal watchlist so users can share picks with friends without requiring recipients to sign in.
 **Done when:** a signed in user can create and revoke a public share link for their watchlist or a vibe result, visitors can view the shared list cleanly without signing in, and social preview cards render properly.
-- [ ] Build it: `/develop shareable vibe and watchlist links`
+- [x] Design it (spec): `/architect shareable vibe and watchlist links`
+- [x] Build it: `/develop shareable vibe and watchlist links`
+  - [x] Build `SharesModule` (`POST /v1/shares`, `GET /v1/shares`, `DELETE /v1/shares/:id`, public `GET /v1/shares/public/:slug`), wire `ApiModule` and `openapi.ts`, and regenerate `packages/api-client` (`AC-1`, `AC-2`, `AC-3`, `AC-4`, `AC-7`)
+  - [x] Build public `/s/[slug]` SSR route (`page.tsx`, `not-found.tsx`, `opengraph-image.tsx` with `no-store` caching) and `SharedListView` / `SharedListError`, plus `AppShell` `"/s"` and `biome.json` overrides (`AC-5`)
+  - [x] Build `ShareLinkDialog` and mount Share controls on `/watchlist`, `/vibe`, and the "Shared links" list on `/account` (`AC-6`)
+- [x] Verify it: `/check verify shareable vibe and watchlist links`
+- [x] Test it: `/test shareable vibe and watchlist links`
 
 ### 13. Public SEO movie and curated vibe pages · needs a decision
 Public landing page, search indexable movie pages, and curated vibe collection pages so new movie fans discover the app through web search before signing in.

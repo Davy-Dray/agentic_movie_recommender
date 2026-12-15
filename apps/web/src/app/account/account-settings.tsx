@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { meQueryKey, useMeQuery, useSupabaseUser } from "@/components/auth/use-auth-session";
 import { ErrorState } from "@/components/feedback/error-state";
 import { LetterboxdImportCard } from "@/components/imports/letterboxd-import-card";
+import { SharedLinksCard } from "@/components/shares/shared-links-card";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -223,6 +224,8 @@ export function AccountSettings() {
       </section>
 
       <LetterboxdImportCard variant="account" />
+
+      <SharedLinksCard />
 
       <section
         aria-labelledby="danger-heading"

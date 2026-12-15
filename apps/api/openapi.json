@@ -1963,6 +1963,297 @@
           "vibes"
         ]
       }
+    },
+    "/v1/shares": {
+      "post": {
+        "operationId": "SharesController_createOrReuseLink",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShareLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or reuse an active public share link for the user's watchlist or a vibe search",
+        "tags": [
+          "shares"
+        ]
+      },
+      "get": {
+        "operationId": "SharesController_listLinks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinksListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the signed in user's active public share links",
+        "tags": [
+          "shares"
+        ]
+      }
+    },
+    "/v1/shares/public/{slug}": {
+      "get": {
+        "operationId": "SharesController_getPublicShare",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "aB3dE5fG7h",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicShareDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Fetch a public read only shared watchlist or vibe search by slug",
+        "tags": [
+          "shares"
+        ]
+      }
+    },
+    "/v1/shares/{id}": {
+      "delete": {
+        "operationId": "SharesController_revokeLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeShareLinkResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke a share link owned by the signed in user",
+        "tags": [
+          "shares"
+        ]
+      }
     }
   },
   "info": {
@@ -3674,6 +3965,186 @@
           "searches",
           "searchesRemainingToday",
           "dailySearchLimit"
+        ]
+      },
+      "CreateShareLinkDto": {
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "enum": [
+              "watchlist",
+              "vibe_search"
+            ],
+            "type": "string"
+          },
+          "vibeSearchId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Required when targetType is vibe_search; must be omitted for watchlist"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Friday night sci-fi marathon"
+          }
+        },
+        "required": [
+          "targetType"
+        ]
+      },
+      "ShareLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "aB3dE5fG7h"
+          },
+          "targetType": {
+            "enum": [
+              "watchlist",
+              "vibe_search"
+            ],
+            "type": "string"
+          },
+          "vibeSearchId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Shared Watchlist"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "targetType",
+          "vibeSearchId",
+          "title",
+          "createdAt"
+        ]
+      },
+      "ShareLinksListResponseDto": {
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShareLinkDto"
+            }
+          },
+          "maxActiveLinks": {
+            "type": "number",
+            "example": 50
+          }
+        },
+        "required": [
+          "links",
+          "maxActiveLinks"
+        ]
+      },
+      "SharedMovieItemDto": {
+        "type": "object",
+        "properties": {
+          "movie": {
+            "$ref": "#/components/schemas/RecommendationMovieDto"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "rank": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "movie",
+          "reason",
+          "rank"
+        ]
+      },
+      "PublicShareDetailDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "aB3dE5fG7h"
+          },
+          "targetType": {
+            "enum": [
+              "watchlist",
+              "vibe_search"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "example": "Shared Watchlist"
+          },
+          "prompt": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownerDisplayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totalCount": {
+            "type": "number",
+            "example": 12
+          },
+          "imageBaseUrl": {
+            "type": "string",
+            "example": "https://image.tmdb.org/t/p/"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedMovieItemDto"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "targetType",
+          "title",
+          "prompt",
+          "ownerDisplayName",
+          "createdAt",
+          "totalCount",
+          "imageBaseUrl",
+          "items"
+        ]
+      },
+      "RevokeShareLinkResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revoked": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "id",
+          "revoked"
         ]
       }
     }

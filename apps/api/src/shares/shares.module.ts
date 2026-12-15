@@ -1,0 +1,11 @@
+import { Module } from "@nestjs/common";
+import { SharesController } from "./shares.controller";
+import { SharesRepository } from "./shares.repository";
+import { SharesService } from "./shares.service";
+
+@Module({
+  controllers: [SharesController],
+  providers: [SharesRepository, SharesService],
+  exports: [SharesService],
+})
+export class SharesModule {}

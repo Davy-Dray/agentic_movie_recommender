@@ -399,6 +399,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the signed in user's active public share links */
+        get: operations["SharesController_listLinks"];
+        put?: never;
+        /** Create or reuse an active public share link for the user's watchlist or a vibe search */
+        post: operations["SharesController_createOrReuseLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shares/public/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fetch a public read only shared watchlist or vibe search by slug */
+        get: operations["SharesController_getPublicShare"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shares/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke a share link owned by the signed in user */
+        delete: operations["SharesController_revokeLink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -954,6 +1006,64 @@ export interface components {
             searchesRemainingToday: number;
             /** @example 10 */
             dailySearchLimit: number;
+        };
+        CreateShareLinkDto: {
+            /** @enum {string} */
+            targetType: "watchlist" | "vibe_search";
+            /**
+             * Format: uuid
+             * @description Required when targetType is vibe_search; must be omitted for watchlist
+             */
+            vibeSearchId?: string;
+            /** @example Friday night sci-fi marathon */
+            title?: string;
+        };
+        ShareLinkDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example aB3dE5fG7h */
+            slug: string;
+            /** @enum {string} */
+            targetType: "watchlist" | "vibe_search";
+            /** Format: uuid */
+            vibeSearchId: string | null;
+            /** @example Shared Watchlist */
+            title: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ShareLinksListResponseDto: {
+            links: components["schemas"]["ShareLinkDto"][];
+            /** @example 50 */
+            maxActiveLinks: number;
+        };
+        SharedMovieItemDto: {
+            movie: components["schemas"]["RecommendationMovieDto"];
+            reason: string | null;
+            rank: number | null;
+        };
+        PublicShareDetailDto: {
+            /** @example aB3dE5fG7h */
+            slug: string;
+            /** @enum {string} */
+            targetType: "watchlist" | "vibe_search";
+            /** @example Shared Watchlist */
+            title: string;
+            prompt: string | null;
+            ownerDisplayName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @example 12 */
+            totalCount: number;
+            /** @example https://image.tmdb.org/t/p/ */
+            imageBaseUrl: string;
+            items: components["schemas"]["SharedMovieItemDto"][];
+        };
+        RevokeShareLinkResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example true */
+            revoked: boolean;
         };
     };
     responses: never;
@@ -2295,6 +2405,218 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VibeSearchDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    SharesController_listLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareLinksListResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    SharesController_createOrReuseLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateShareLinkDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareLinkDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    SharesController_getPublicShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicShareDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    SharesController_revokeLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeShareLinkResponseDto"];
                 };
             };
             400: {

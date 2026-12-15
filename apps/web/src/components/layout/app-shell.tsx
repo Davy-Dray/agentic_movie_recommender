@@ -27,6 +27,7 @@ const RECOVERY_EXEMPT_PREFIXES = [
   "/movies",
   "/vibes",
   "/share",
+  "/s",
 ] as const;
 
 export interface AppShellProps {

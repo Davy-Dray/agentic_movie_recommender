@@ -12,6 +12,7 @@ import { DatabaseModule } from "./infrastructure/database/database.module";
 import { REDIS_BULLMQ_CLIENT, RedisModule } from "./infrastructure/redis/redis.module";
 import { LibraryModule } from "./library/library.module";
 import { RecommendationsHttpModule } from "./recommendations/recommendations-http.module";
+import { SharesModule } from "./shares/shares.module";
 import { VibesModule } from "./vibes/vibes.module";
 
 /**
@@ -51,6 +52,7 @@ import { VibesModule } from "./vibes/vibes.module";
     ImportsHttpModule,
     LibraryModule,
     VibesModule,
+    SharesModule,
   ],
 })
 export class ApiModule {}

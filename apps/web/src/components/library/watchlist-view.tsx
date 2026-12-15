@@ -15,6 +15,7 @@ import {
   useMovieLibraryMutation,
 } from "@/components/library/use-movie-library-mutation";
 import { MovieCard, MovieCardSkeleton } from "@/components/movie/movie-card";
+import { ShareLinkDialog } from "@/components/shares/share-link-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -168,7 +169,15 @@ export function WatchlistView() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {activeTab === "watchlist" ? (
+            <ShareLinkDialog
+              targetType="watchlist"
+              defaultTitle="My Watchlist"
+              triggerLabel="Share watchlist"
+              disabled={counts.watchlist === 0 || listQuery.isPending || listQuery.isError}
+            />
+          ) : null}
           <label htmlFor="watchlist-sort" className="text-xs font-medium text-ink-muted">
             Sort by
           </label>
