@@ -27,6 +27,7 @@ type CuratedVibeListResponse = components["schemas"]["CuratedVibeListResponseDto
 type BackgroundJob = components["schemas"]["BackgroundJobDto"];
 
 export interface HomeFeedProps {
+  initialHasSession?: boolean;
   initialPreview?: OnboardingPreviewResponse | null;
   initialCuratedVibes?: CuratedVibeListResponse | null;
 }
@@ -57,6 +58,7 @@ function extractApiError(error: unknown, fallback: string): string {
 }
 
 export function HomeFeed({
+  initialHasSession = false,
   initialPreview = null,
   initialCuratedVibes = null,
 }: HomeFeedProps = {}) {
@@ -182,8 +184,9 @@ export function HomeFeed({
     },
   });
 
-  // 1. Signed in profile loading skeleton
-  if (user && meQuery.isPending) {
+  // 1. Signed in loading skeleton (avoids flashing the signed out hero for authenticated users,
+  // while signed out visitors and crawlers still get immediate SSR editorial landing HTML)
+  if ((initialHasSession && authLoading) || (user && meQuery.isPending)) {
     return (
       <section className="space-y-6 py-4">
         <div className="space-y-2">

@@ -6,6 +6,7 @@ import { getApiBaseUrl } from "@/lib/api";
 import { buildWebsiteJsonLd } from "@/lib/json-ld";
 import { buildPageMetadata } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type OnboardingPreviewResponse = components["schemas"]["OnboardingPreviewResponseDto"];
 type CuratedVibeListResponse = components["schemas"]["CuratedVibeListResponseDto"];
@@ -33,23 +34,45 @@ async function fetchLandingJson<T>(url: string): Promise<T | null> {
   return (await res.json()) as T;
 }
 
+async function hasServerSession(): Promise<boolean> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return false;
+  }
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data } = await supabase.auth.getUser();
+    return Boolean(data.user);
+  } catch {
+    return false;
+  }
+}
+
 export default async function HomePage() {
   const apiBase = getApiBaseUrl().replace(/\/$/, "");
-  const [previewResult, curatedResult] = await Promise.allSettled([
-    fetchLandingJson<OnboardingPreviewResponse>(`${apiBase}/v1/onboarding/preview`),
-    fetchLandingJson<CuratedVibeListResponse>(`${apiBase}/v1/vibes/curated`),
+  const [initialHasSession, previewResult, curatedResult] = await Promise.all([
+    hasServerSession(),
+    Promise.allSettled([
+      fetchLandingJson<OnboardingPreviewResponse>(`${apiBase}/v1/onboarding/preview`),
+    ]).then(([res]) => res),
+    Promise.allSettled([
+      fetchLandingJson<CuratedVibeListResponse>(`${apiBase}/v1/vibes/curated`),
+    ]).then(([res]) => res),
   ]);
 
   const initialPreview =
-    previewResult.status === "fulfilled" && previewResult.value ? previewResult.value : null;
+    previewResult?.status === "fulfilled" && previewResult.value ? previewResult.value : null;
   const initialCuratedVibes =
-    curatedResult.status === "fulfilled" && curatedResult.value ? curatedResult.value : null;
+    curatedResult?.status === "fulfilled" && curatedResult.value ? curatedResult.value : null;
   const siteUrl = getSiteUrl();
 
   return (
     <>
       <JsonLd data={buildWebsiteJsonLd(siteUrl)} />
-      <HomeFeed initialPreview={initialPreview} initialCuratedVibes={initialCuratedVibes} />
+      <HomeFeed
+        initialHasSession={initialHasSession}
+        initialPreview={initialPreview}
+        initialCuratedVibes={initialCuratedVibes}
+      />
     </>
   );
 }
