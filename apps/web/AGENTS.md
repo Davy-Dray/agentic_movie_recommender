@@ -14,7 +14,7 @@ Next.js 15 App Router web frontend deployed to Vercel (`fra1`). Handles public S
 | `src/components/layout/app-shell.tsx` | Responsive `AppShell` (skip link, desktop top navbar, mobile top bar with `ThemeToggle`, sticky mobile bottom tab bar) |
 | `src/components/movie/` | `PosterImage` (Next.js `<Image unoptimized fill />` + typographic fallback), `MovieCard` / `MovieCardSkeleton`, and `MovieDetailView` / `MovieDetailError` mounted at `/movies/[slug]` |
 | `src/components/feedback/` | `EmptyState` and `ErrorState` (`role="alert"`) |
-| `src/middleware.ts` | Refreshes Supabase SSR auth cookies via `getUser()`, protects private routes (`/account`, `/watchlist`, `/vibe`, `/onboarding`), and copies cookies on redirect |
+| `src/middleware.ts` | Refreshes Supabase SSR auth cookies via `getUser()`, protects private routes (`/account`, `/watchlist`, `/vibe`, `/onboarding`), excludes `robots.txt` and `sitemap.xml`, and copies cookies on redirect |
 | `src/app/auth/callback/route.ts` | OAuth and PKCE password reset code exchange (`exchangeCodeForSession`) with validated `next` redirect and `/sign-in?authError=callback` fallback |
 | `src/app/auth/confirm/route.ts` | Email OTP verification (`verifyOtp`) with validated `next` redirect and `/sign-in?authError=confirm` fallback |
 | `src/lib/auth/safe-redirect.ts` | Same origin redirect validation blocking protocol relative paths, backslashes, and control characters |
@@ -22,11 +22,13 @@ Next.js 15 App Router web frontend deployed to Vercel (`fra1`). Handles public S
 | `src/lib/regions.ts` | Shared `SUPPORTED_REGIONS` ISO country list reused by `/account` and `/movies/[slug]` |
 | `src/components/auth/` | `useSupabaseUser`, `meQueryKey`, `AuthCard`, `EmailVerificationBanner`, and `AccountScheduledForDeletion` recovery gate |
 | `src/components/onboarding/` | `SwipeDeck` interactive starter deck (native Pointer Events, WCAG AA buttons, keyboard shortcuts, Undo, skip reset) mounted at `/onboarding` |
-| `src/components/feed/` | `HomeFeed` (signed out editorial hero + 8 poster preview, onboarding redirect, `MovieCard` grid with 2 line AI reasons, 2s job polling) mounted at `/` |
+| `src/components/feed/` | `HomeFeed` (SSR hydrated signed out editorial hero + featured curated vibes + 8 poster preview, server session guard preventing signed in flash, onboarding redirect, `MovieCard` grid with 2 line AI reasons, 2s job polling) mounted at `/` |
 | `src/components/imports/` | `LetterboxdImportCard` (2 MiB client guard, `FormData` CSV upload, 2s job polling, matched/unmatched/skipped summary) mounted on `/onboarding` and `/account` |
 | `src/components/library/` | `useMovieLibraryMutation` (optimistic Watchlist/Watched/Dismiss mutations with `onSuccess` Undo and cross cache invalidation) and `WatchlistView` mounted at `/watchlist` |
 | `src/components/vibe/` | `VibeSearchView` (natural language prompt bar, 6 starter chips, `excludeSeen` toggle, staged loading, `MovieCard` grid, Recent vibes strip) mounted at `/vibe` |
-| `src/components/shares/` | `ShareLinkDialog` (mounted on `/watchlist` and `/vibe`), `SharedLinksCard` (mounted on `/account`), and read only `SharedListView` mounted at `/s/[slug]` with `no-store` `opengraph-image.tsx` |
+| `src/components/shares/` | `ShareLinkDialog` (mounted on `/watchlist` and `/vibe`), `SharedLinksCard` (mounted on `/account`), and read only `SharedListView` mounted at `/s/[slug]` with `noindex` metadata and `no-store` `opengraph-image.tsx` |
+| `src/lib/{site,seo,json-ld,public-movie,public-vibes}.ts` | Server only canonical URL resolver (`NEXT_PUBLIC_SITE_URL`), `buildPageMetadata()`, XSS safe `<JsonLd />` Schema.org builders (`WebSite`, `Movie`, `CollectionPage` + `ItemList`), and cached SSR loaders |
+| `src/app/{robots.ts,sitemap.ts,vibes/}` | Public `robots.txt` (`allow: ["/", "/vibes"]`, disallows private routes and `/s/`), `force-dynamic` `sitemap.xml`, `/vibes` directory, `/vibes/[slug]` collection pages (`CuratedVibeCard`, `CuratedVibeCta`, `/vibe?prompt=` prefill), and Satori `opengraph-image.tsx` cards |
 
 ## Commands
 
@@ -69,5 +71,6 @@ pnpm --filter @movie-app/web typecheck
 - [0009. Movie detail page](../../docs/specs/0009-movie-detail-page/index.md)
 - [0010. Natural language vibe search](../../docs/specs/0010-vibe-search/index.md)
 - [0011. Shareable vibe and watchlist links](../../docs/specs/0011-shareable-vibe-watchlist-links/index.md)
+- [0012. Public SEO movie and curated vibe pages](../../docs/specs/0012-public-seo-curated-vibes/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

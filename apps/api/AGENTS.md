@@ -17,11 +17,11 @@ NestJS v11 backend deployed to Railway (EU West) as two separate processes from 
 | `src/health/health.controller.ts` | `@Public() @SkipThrottle() GET /v1/health` checking Postgres and Redis |
 | `src/auth/` | Global guard pipeline: `SupabaseJwtGuard` (`ES256` JWKS via `jose` v4), `UserThrottlerGuard`, and `ActiveUserGuard` (`purged_user:` tombstone + lazy `public.users` upsert) |
 | `src/account/` | `/v1/me` REST endpoints (`GET`, `PATCH`, `DELETE`, `POST /restore`) and `WorkerModule` daily `account-purge` BullMQ processor |
-| `src/catalog/` | `CatalogCoreModule` (native `fetch` TMDB client, shared Redis rate limiter, single flight lock, `CatalogRepository`, `CatalogService`), `CatalogHttpModule` (`/v1/genres`, `/v1/movies/*`), `CatalogSyncModule` (`catalog-sync` BullMQ worker), and `seed-catalog.cli.ts` |
+| `src/catalog/` | `CatalogCoreModule` (native `fetch` TMDB client, shared Redis rate limiter, single flight lock, `CatalogRepository`, `CatalogService`), `CatalogHttpModule` (`/v1/genres`, `/v1/movies/sitemap`, `/v1/movies/*`), `CatalogSyncModule` (`catalog-sync` BullMQ worker), and `seed-catalog.cli.ts` |
 | `src/recommendations/` | `RecommendationsCoreModule` (`FOR UPDATE` trigger serialization, 5/day UTC quota, swipe/feed/job services), `RecommendationsHttpModule` (`/v1/onboarding/*`, `/v1/recommendations/*`, `/v1/jobs/:jobId`), and `RecommendationsWorkerModule` (`@google/genai` `interactions.create` + `recommendation-refresh` BullMQ processor) |
 | `src/imports/` | `ImportsCoreModule` (RFC 4180 Letterboxd CSV parser, `FOR UPDATE` 5/day UTC quota, `ImportsService`), `ImportsHttpModule` (`/v1/imports/letterboxd`, `/v1/imports/letterboxd/latest`, `MulterExceptionFilter`), and `ImportsWorkerModule` (`letterboxd-import` BullMQ processor) |
 | `src/library/` | `LibraryModule` (`/v1/library/movies`, `GET`/`PUT`/`DELETE /v1/library/movies/:movieId`) backed by `user_movies` with deterministic sorting, live tab counts, pagination, and per movie status + active AI pick reason |
-| `src/vibes/` | `VibesModule` (`POST /v1/vibes/search`, `GET /v1/vibes/history`, `GET /v1/vibes/:id`) using synchronous `@google/genai` Flash + parallel catalog resolution, 24h Redis candidate cache, and 10/day UTC quota |
+| `src/vibes/` | `VibesModule` (`POST /v1/vibes/search`, `GET /v1/vibes/history`, public `GET /v1/vibes/curated` and `GET /v1/vibes/curated/:slug`, `GET /v1/vibes/:id`) using synchronous `@google/genai` Flash + parallel catalog resolution, 24h Redis candidate cache, 10/day UTC quota, 8 collection `curated-vibes.manifest.ts`, and `seed-vibes.cli.ts` |
 | `src/shares/` | `SharesModule` (`POST`/`GET /v1/shares`, `DELETE /v1/shares/:id`, public `GET /v1/shares/public/:slug`) backed by `share_links` with active link reuse, 50 link cap, and zero PII public hydration |
 | `src/common/audit/audit-logger.service.ts` | Structured redacted `nestjs-pino` security audit logs (`audit: true`) |
 | `src/infrastructure/supabase/supabase-admin.service.ts` | Isolated `SUPABASE_SERVICE_ROLE_KEY` client for `auth.admin.deleteUser()` |
@@ -35,6 +35,7 @@ pnpm --filter @movie-app/api build
 pnpm --filter @movie-app/api typecheck
 pnpm --filter @movie-app/api openapi
 pnpm --filter @movie-app/api seed:catalog
+pnpm --filter @movie-app/api seed:vibes
 ```
 
 ## Conventions
@@ -69,5 +70,6 @@ pnpm --filter @movie-app/api seed:catalog
 - [0009. Movie detail page](../../docs/specs/0009-movie-detail-page/index.md)
 - [0010. Natural language vibe search](../../docs/specs/0010-vibe-search/index.md)
 - [0011. Shareable vibe and watchlist links](../../docs/specs/0011-shareable-vibe-watchlist-links/index.md)
+- [0012. Public SEO movie and curated vibe pages](../../docs/specs/0012-public-seo-curated-vibes/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._
