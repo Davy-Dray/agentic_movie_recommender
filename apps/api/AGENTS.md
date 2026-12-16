@@ -8,10 +8,10 @@ NestJS v11 backend deployed to Railway (EU West) as two separate processes from 
 
 | File | Owns |
 |---|---|
-| `src/main.ts` | HTTP server boot (`trust proxy`, CORS, `configureApp()`, shutdown hooks) |
-| `src/worker.ts` | Standalone BullMQ worker boot (`WorkerModule`, shutdown hooks) |
-| `src/openapi.ts` | Mock booted OpenAPI spec generator writing `apps/api/openapi.json` |
-| `src/app.config.ts` | Shared `configureApp()` (`/v1` prefix, strict `ValidationPipe`, global error filter) |
+| `src/main.ts` | HTTP server boot (`initBackendSentry("api")`, `trust proxy`, CORS, `configureApp(app, { onServerError })`, shutdown hooks) |
+| `src/worker.ts` | Standalone BullMQ worker boot (`initBackendSentry("worker")`, `WorkerModule`, shutdown hooks) |
+| `src/openapi.ts` | Mock booted OpenAPI spec generator writing `apps/api/openapi.json` (never imports Sentry or PostHog) |
+| `src/app.config.ts` | Shared `configureApp()` (`/v1` prefix, strict `ValidationPipe`, global error filter with optional `onServerError` hook) |
 | `src/infrastructure/database/database.module.ts` | Drizzle `DB_CONNECTION` provider with graceful close |
 | `src/infrastructure/redis/redis.module.ts` | Dual `ioredis` clients (`REDIS_CACHE_CLIENT` fail fast, `REDIS_BULLMQ_CLIENT` durable) |
 | `src/health/health.controller.ts` | `@Public() @SkipThrottle() GET /v1/health` checking Postgres and Redis |
@@ -23,7 +23,9 @@ NestJS v11 backend deployed to Railway (EU West) as two separate processes from 
 | `src/library/` | `LibraryModule` (`/v1/library/movies`, `GET`/`PUT`/`DELETE /v1/library/movies/:movieId`) backed by `user_movies` with deterministic sorting, live tab counts, pagination, and per movie status + active AI pick reason |
 | `src/vibes/` | `VibesModule` (`POST /v1/vibes/search`, `GET /v1/vibes/history`, public `GET /v1/vibes/curated` and `GET /v1/vibes/curated/:slug`, `GET /v1/vibes/:id`) using synchronous `@google/genai` Flash + parallel catalog resolution, 24h Redis candidate cache, 10/day UTC quota, 8 collection `curated-vibes.manifest.ts`, and `seed-vibes.cli.ts` |
 | `src/shares/` | `SharesModule` (`POST`/`GET /v1/shares`, `DELETE /v1/shares/:id`, public `GET /v1/shares/public/:slug`) backed by `share_links` with active link reuse, 50 link cap, and zero PII public hydration |
-| `src/common/audit/audit-logger.service.ts` | Structured redacted `nestjs-pino` security audit logs (`audit: true`) |
+| `src/common/audit/audit-logger.service.ts` | Structured redacted `nestjs-pino` security audit logs (`audit: true`, including `account.analytics_consent_updated`) |
+| `src/common/analytics/` | `AnalyticsModule` and `AnalyticsService` wrapping `posthog-node` EU with fresh Postgres `analytics_consent` gate, error listener, and 3s shutdown timeout |
+| `src/common/sentry/sentry.bootstrap.ts` | `@sentry/nestjs` v11 bootstrap (`initBackendSentry`, `captureApiServerError`, `reportTerminalWorkerFailure`, `beforeSend` and `beforeSendSpan` PII scrubbers) |
 | `src/infrastructure/supabase/supabase-admin.service.ts` | Isolated `SUPABASE_SERVICE_ROLE_KEY` client for `auth.admin.deleteUser()` |
 
 ## Commands
@@ -54,6 +56,7 @@ pnpm --filter @movie-app/api seed:vibes
 - Keep `jose` on v4 (`^4.15.9`, CJS+ESM) while `apps/api` compiles to CommonJS (`nest build`); `ConfigModule` loads `[".env.local", ".env", "apps/api/.env"]`.
 - Never run NestJS entrypoints (`worker.ts`, `seed-catalog.cli.ts`) with `tsx` (`esbuild` omits `emitDecoratorMetadata`); always run via `nest start --watch --entryFile ...` or `nest build && node dist/...`.
 - Pass `maxRetries: 0` on `@google/genai` `interactions.create(...)` so SDK retries never stack on top of BullMQ retries; primary `gemini-3.8-flash` falls back to `gemini-3.5-flash-lite` on `503`/`429`/timeout.
+- Pass `onServerError` into `configureApp()` only from `src/main.ts` so `src/app.config.ts` and `src/openapi.ts` never import `@sentry/nestjs`; `GlobalHttpExceptionFilter` ignores 4xx errors and reports unexpected 5xx errors only.
 
 ## Agent skills
 
@@ -71,5 +74,6 @@ pnpm --filter @movie-app/api seed:vibes
 - [0010. Natural language vibe search](../../docs/specs/0010-vibe-search/index.md)
 - [0011. Shareable vibe and watchlist links](../../docs/specs/0011-shareable-vibe-watchlist-links/index.md)
 - [0012. Public SEO movie and curated vibe pages](../../docs/specs/0012-public-seo-curated-vibes/index.md)
+- [0013. Product analytics, error monitoring, and legal pages](../../docs/specs/0013-analytics-error-monitoring-legal/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._
