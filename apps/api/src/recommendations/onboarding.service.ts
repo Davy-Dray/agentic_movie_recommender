@@ -138,7 +138,7 @@ export class OnboardingService {
     }
 
     if (outcome.status === "ok") {
-      await this.recommendationsService.enqueueRefreshJob(outcome.job.id, userId);
+      await this.recommendationsService.enqueueRefreshJob(outcome.job.id, userId, "onboarding");
     }
 
     return {

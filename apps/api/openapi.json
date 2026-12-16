@@ -119,7 +119,7 @@
             "bearer": []
           }
         ],
-        "summary": "Update display name and streaming region",
+        "summary": "Update display name, streaming region, and analytics consent",
         "tags": [
           "account"
         ]
@@ -2521,6 +2521,15 @@
             "nullable": true,
             "example": null
           },
+          "analyticsConsent": {
+            "type": "boolean",
+            "example": false
+          },
+          "analyticsConsentUpdatedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
           "deletedAt": {
             "type": "string",
             "nullable": true,
@@ -2542,6 +2551,8 @@
           "displayName",
           "region",
           "onboardingCompletedAt",
+          "analyticsConsent",
+          "analyticsConsentUpdatedAt",
           "deletedAt",
           "purgeAfter",
           "createdAt"
@@ -2561,6 +2572,11 @@
             "pattern": "^[A-Z]{2}$",
             "example": "DE",
             "description": "Two letter uppercase ISO country code"
+          },
+          "analyticsConsent": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the user opted in to product analytics"
           }
         }
       },

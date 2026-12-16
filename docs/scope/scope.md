@@ -24,7 +24,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 11 | Vibe search | Slice 5 | done |
 | 12 | Shareable vibe and watchlist links | Slice 6 | done |
 | 13 | Public SEO movie and curated vibe pages | Slice 6 | done |
-| 14 | Product analytics, error monitoring, and legal pages | Slice 7 | planned |
+| 14 | Product analytics, error monitoring, and legal pages | Slice 7 | done |
 
 ## Foundations
 
@@ -202,10 +202,18 @@ Public landing page, search indexable movie pages, and curated vibe collection p
 
 ## Slice 7: Launch readiness
 
-### 14. Product analytics, error monitoring, and legal pages · needs a decision
+### 14. Product analytics, error monitoring, and legal pages · done
+spec [0013](../specs/0013-analytics-error-monitoring-legal/index.md) · code in `packages/db/src/schema/users.ts`, `apps/api/src/account/`, `apps/api/src/common/analytics/`, `apps/api/src/common/sentry/`, `apps/web/src/lib/{legal,analytics,sentry-scrub}.ts`, `apps/web/src/components/legal/`, `apps/web/src/app/{privacy,terms,cookies,error,global-error}.tsx`
 Measure core health metrics (onboarding completion, watchlist saves, vibe searches, and runtime failures) and publish the privacy policy, terms of use, and cookie notice required for a public launch.
 **Done when:** key product events and errors are recorded without leaking private user data, legal pages are linked from the footer and sign up flow, and cookie notice preferences are respected.
-- [ ] Design it (spec): `/architect product analytics, error monitoring, and legal pages`
+- [x] Design it (spec): `/architect product analytics, error monitoring, and legal pages`
+- [x] Build it: `/develop product analytics, error monitoring, and legal pages`
+  - [x] Add `analytics_consent` columns to `public.users`, extend `/v1/me` with audit logging, and regenerate `packages/api-client` (`AC-1`)
+  - [x] Build env configured `/privacy`, `/terms`, and `/cookies` SSR pages, SEO updates, global attribution footer, and `/sign-up` notice (`AC-7`, `AC-8`)
+  - [x] Build cookie consent banner, reconciliation, `/account` toggle, PostHog EU web events, and consent gated BullMQ worker analytics (`AC-2`, `AC-3`, `AC-4`, `AC-8`)
+  - [x] Wire `@sentry/nextjs` and `@sentry/nestjs` (HTTP and BullMQ workers) with 10 percent tracing, PII scrubbing, error boundaries, and `turbo.json` env vars (`AC-5`, `AC-6`)
+- [x] Verify it: `/check verify product analytics, error monitoring, and legal pages`
+- [x] Test it: `/test product analytics, error monitoring, and legal pages`
 
 ## Deferred
 Out of scope for the current build pass, kept here so the plan stays honest.

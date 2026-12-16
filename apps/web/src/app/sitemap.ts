@@ -42,6 +42,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${siteUrl}/privacy`,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
+    {
+      url: `${siteUrl}/terms`,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
+    {
+      url: `${siteUrl}/cookies`,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
   ];
 
   if (vibesResult.status === "fulfilled" && vibesResult.value?.items) {

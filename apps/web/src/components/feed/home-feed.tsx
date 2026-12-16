@@ -67,7 +67,7 @@ export function HomeFeed({
   const { user, loading: authLoading } = useSupabaseUser();
   const meQuery = useMeQuery(user?.id, Boolean(user));
   const isOnboarded = Boolean(user && meQuery.data?.onboardingCompletedAt);
-  const { updateMovieStatus, isMoviePending } = useMovieLibraryMutation(user?.id);
+  const { updateMovieStatus, isMoviePending } = useMovieLibraryMutation(user?.id, "feed");
 
   const [pollingJobId, setPollingJobId] = useState<string | null>(null);
   const handledJobIdsRef = useRef<Set<string>>(new Set());

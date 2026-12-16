@@ -18,6 +18,7 @@ import { PosterImage } from "@/components/movie/poster-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { captureEvent } from "@/lib/analytics";
 import { getAuthedApiClient } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -201,6 +202,10 @@ export function SwipeDeck() {
       return data;
     },
     onSuccess: async (data) => {
+      captureEvent("onboarding_completed", {
+        source: "swipe",
+        swipeCount: deckQuery.data?.nonSkipCount ?? 0,
+      });
       queryClient.setQueryData<MeProfile | undefined>(meQueryKey(user?.id), (prev) =>
         prev
           ? {

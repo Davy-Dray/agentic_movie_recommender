@@ -6,6 +6,7 @@ import { type FormEvent, useState } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { captureEvent, setOAuthAnalyticsIntent } from "@/lib/analytics";
 import { getSafeRedirectPath } from "@/lib/auth/safe-redirect";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -45,6 +46,10 @@ export function SignUpForm({ nextParam }: SignUpFormProps) {
         return;
       }
 
+      if ((data.user?.identities?.length ?? 0) > 0) {
+        captureEvent("auth_signed_up", { method: "email" });
+      }
+
       if (data.session) {
         router.push(safeNext);
         router.refresh();
@@ -66,6 +71,7 @@ export function SignUpForm({ nextParam }: SignUpFormProps) {
       const supabase = createSupabaseBrowserClient();
       const callbackUrl = new URL("/auth/callback", window.location.origin);
       callbackUrl.searchParams.set("next", safeNext);
+      setOAuthAnalyticsIntent("sign_up");
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -159,6 +165,18 @@ export function SignUpForm({ nextParam }: SignUpFormProps) {
           {submitting ? "Creating account..." : "Create account"}
         </Button>
       </form>
+
+      <p className="mt-4 text-center text-xs leading-relaxed text-ink-muted">
+        By creating an account, you agree to our{" "}
+        <Link href="/terms" className="font-medium text-ink-secondary underline hover:text-ink">
+          Terms of Use
+        </Link>{" "}
+        and acknowledge our{" "}
+        <Link href="/privacy" className="font-medium text-ink-secondary underline hover:text-ink">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </AuthCard>
   );
 }

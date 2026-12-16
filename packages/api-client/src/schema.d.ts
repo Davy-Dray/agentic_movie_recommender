@@ -36,7 +36,7 @@ export interface paths {
         delete: operations["AccountController_deleteMe"];
         options?: never;
         head?: never;
-        /** Update display name and streaming region */
+        /** Update display name, streaming region, and analytics consent */
         patch: operations["AccountController_updateMe"];
         trace?: never;
     };
@@ -559,6 +559,10 @@ export interface components {
             region: string;
             /** @example null */
             onboardingCompletedAt: string | null;
+            /** @example false */
+            analyticsConsent: boolean;
+            /** @example null */
+            analyticsConsentUpdatedAt: string | null;
             /** @example null */
             deletedAt: string | null;
             /** @example null */
@@ -574,6 +578,11 @@ export interface components {
              * @example DE
              */
             region?: string;
+            /**
+             * @description Whether the user opted in to product analytics
+             * @example true
+             */
+            analyticsConsent?: boolean;
         };
         DeleteMeDto: {
             /**

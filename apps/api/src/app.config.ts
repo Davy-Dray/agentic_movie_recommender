@@ -1,11 +1,18 @@
 import { type INestApplication, ValidationPipe } from "@nestjs/common";
-import { GlobalHttpExceptionFilter } from "./common/filters/http-exception.filter";
+import {
+  GlobalHttpExceptionFilter,
+  type ServerErrorReporter,
+} from "./common/filters/http-exception.filter";
+
+export interface ConfigureAppOptions {
+  onServerError?: ServerErrorReporter;
+}
 
 /**
  * Shared HTTP app configuration used by both `src/main.ts` and `src/openapi.ts`
  * so the generated OpenAPI spec always matches runtime routing and validation.
  */
-export function configureApp(app: INestApplication): void {
+export function configureApp(app: INestApplication, options?: ConfigureAppOptions): void {
   app.setGlobalPrefix("v1");
   app.useGlobalPipes(
     new ValidationPipe({
@@ -14,7 +21,7 @@ export function configureApp(app: INestApplication): void {
       transform: true,
     }),
   );
-  app.useGlobalFilters(new GlobalHttpExceptionFilter());
+  app.useGlobalFilters(new GlobalHttpExceptionFilter(options?.onServerError));
 }
 
 /**

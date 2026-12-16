@@ -24,9 +24,12 @@ import type {
 } from "./recommendations.dto";
 import { RecommendationsRepository } from "./recommendations.repository";
 
+export type RecommendationRefreshTrigger = "onboarding" | "import" | "manual";
+
 export interface RecommendationRefreshJobData {
   backgroundJobId: string;
   userId: string;
+  trigger?: RecommendationRefreshTrigger;
 }
 
 @Injectable()
@@ -67,7 +70,10 @@ export class RecommendationsService {
     };
   }
 
-  async triggerRefresh(userId: string): Promise<RefreshRecommendationsResponseDto> {
+  async triggerRefresh(
+    userId: string,
+    trigger: RecommendationRefreshTrigger = "manual",
+  ): Promise<RefreshRecommendationsResponseDto> {
     const outcome = await this.repo.triggerRecommendationRefresh(userId, "refresh");
 
     if (outcome.status === "no_taste_signals") {
@@ -93,7 +99,7 @@ export class RecommendationsService {
     }
 
     if (outcome.status === "ok") {
-      await this.enqueueRefreshJob(outcome.job.id, userId);
+      await this.enqueueRefreshJob(outcome.job.id, userId, trigger);
     }
 
     return {
@@ -103,7 +109,11 @@ export class RecommendationsService {
     };
   }
 
-  async enqueueRefreshJob(backgroundJobId: string, userId: string): Promise<void> {
+  async enqueueRefreshJob(
+    backgroundJobId: string,
+    userId: string,
+    trigger: RecommendationRefreshTrigger = "manual",
+  ): Promise<void> {
     if (!this.refreshQueue) {
       await this.repo.markJobFailed(backgroundJobId, SAFE_JOB_ERRORS.QUEUE_UNAVAILABLE);
       throw new ServiceUnavailableException({
@@ -112,7 +122,7 @@ export class RecommendationsService {
       });
     }
 
-    const payload: RecommendationRefreshJobData = { backgroundJobId, userId };
+    const payload: RecommendationRefreshJobData = { backgroundJobId, userId, trigger };
     const addPromise = this.refreshQueue.add(RECOMMENDATION_REFRESH_JOB, payload, {
       jobId: backgroundJobId,
       removeOnComplete: true,

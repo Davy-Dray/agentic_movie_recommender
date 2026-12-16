@@ -7,9 +7,11 @@ import type { ReactNode } from "react";
 import { AccountScheduledForDeletion } from "@/components/auth/account-scheduled-deletion";
 import { EmailVerificationBanner } from "@/components/auth/email-verification-banner";
 import { useMeQuery, useSupabaseUser } from "@/components/auth/use-auth-session";
+import { CookiePreferencesButton } from "@/components/legal/cookie-preferences-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { JUSTWATCH_ATTRIBUTION_TEXT, TMDB_ATTRIBUTION_TEXT } from "@/lib/legal";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -28,6 +30,9 @@ const RECOVERY_EXEMPT_PREFIXES = [
   "/vibes",
   "/share",
   "/s",
+  "/privacy",
+  "/terms",
+  "/cookies",
 ] as const;
 
 export interface AppShellProps {
@@ -124,7 +129,7 @@ export function AppShell({ children }: AppShellProps) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-24 outline-none sm:px-6 md:pb-10 lg:px-8"
+        className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-8 outline-none sm:px-6 md:pb-10 lg:px-8"
       >
         {isCheckingRecovery ? (
           <div className="mx-auto max-w-2xl space-y-4 py-8">
@@ -141,6 +146,44 @@ export function AppShell({ children }: AppShellProps) {
           children
         )}
       </main>
+
+      <footer className="border-t border-border-subtle bg-surface/60 pb-24 md:pb-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <nav
+              aria-label="Footer legal links"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs"
+            >
+              <Link
+                href="/privacy"
+                prefetch={false}
+                className="text-ink-secondary underline-offset-4 transition-colors hover:text-ink hover:underline"
+              >
+                Privacy Policy
+              </Link>
+              <Link
+                href="/terms"
+                prefetch={false}
+                className="text-ink-secondary underline-offset-4 transition-colors hover:text-ink hover:underline"
+              >
+                Terms of Use
+              </Link>
+              <Link
+                href="/cookies"
+                prefetch={false}
+                className="text-ink-secondary underline-offset-4 transition-colors hover:text-ink hover:underline"
+              >
+                Cookie Notice
+              </Link>
+              <CookiePreferencesButton variant="link" label="Cookie preferences" />
+            </nav>
+            <span className="text-xs text-ink-muted">Reel</span>
+          </div>
+          <p className="text-xs leading-relaxed text-ink-muted">
+            {TMDB_ATTRIBUTION_TEXT} {JUSTWATCH_ATTRIBUTION_TEXT}
+          </p>
+        </div>
+      </footer>
 
       {/* Mobile sticky bottom tab bar */}
       <nav

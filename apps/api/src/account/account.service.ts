@@ -25,6 +25,8 @@ export class AccountService {
       displayName: user.displayName,
       region: user.region,
       onboardingCompletedAt: user.onboardingCompletedAt?.toISOString() ?? null,
+      analyticsConsent: user.analyticsConsent,
+      analyticsConsentUpdatedAt: user.analyticsConsentUpdatedAt?.toISOString() ?? null,
       deletedAt: user.deletedAt?.toISOString() ?? null,
       purgeAfter: user.purgeAfter?.toISOString() ?? null,
       createdAt: user.createdAt.toISOString(),
@@ -38,17 +40,27 @@ export class AccountService {
   ): Promise<MeResponseDto> {
     const nextDisplayName = dto.displayName !== undefined ? dto.displayName : user.displayName;
     const nextRegion = dto.region !== undefined && dto.region !== null ? dto.region : user.region;
+    const profileChanged = nextDisplayName !== user.displayName || nextRegion !== user.region;
+    const consentProvided = dto.analyticsConsent !== undefined;
+    const nextAnalyticsConsent = consentProvided ? dto.analyticsConsent : user.analyticsConsent;
 
-    if (nextDisplayName === user.displayName && nextRegion === user.region) {
+    if (!profileChanged && !consentProvided) {
       return this.toMeResponse(user);
     }
 
+    const now = new Date();
     const updated = await this.dbConn.db
       .update(schema.users)
       .set({
         displayName: nextDisplayName,
         region: nextRegion,
-        updatedAt: new Date(),
+        ...(consentProvided
+          ? {
+              analyticsConsent: nextAnalyticsConsent,
+              analyticsConsentUpdatedAt: now,
+            }
+          : {}),
+        updatedAt: now,
       })
       .where(sql`${schema.users.id} = ${user.id} AND ${schema.users.deletedAt} IS NULL`)
       .returning();
@@ -61,12 +73,24 @@ export class AccountService {
       });
     }
 
-    this.auditLogger.log({
-      event: "user.profile_updated",
-      userId: user.id,
-      ip: auditCtx.ip,
-      userAgent: auditCtx.userAgent,
-    });
+    if (profileChanged) {
+      this.auditLogger.log({
+        event: "user.profile_updated",
+        userId: user.id,
+        ip: auditCtx.ip,
+        userAgent: auditCtx.userAgent,
+      });
+    }
+
+    if (consentProvided) {
+      this.auditLogger.log({
+        event: "account.analytics_consent_updated",
+        userId: user.id,
+        ip: auditCtx.ip,
+        userAgent: auditCtx.userAgent,
+        metadata: { analyticsConsent: row.analyticsConsent },
+      });
+    }
 
     return this.toMeResponse(row);
   }

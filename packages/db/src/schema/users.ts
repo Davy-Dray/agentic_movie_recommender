@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const users = pgTable(
   "users",
@@ -9,6 +9,8 @@ export const users = pgTable(
     displayName: text("display_name"),
     region: text("region").notNull().default("US"),
     onboardingCompletedAt: timestamp("onboarding_completed_at", { withTimezone: true }),
+    analyticsConsent: boolean("analytics_consent").notNull().default(false),
+    analyticsConsentUpdatedAt: timestamp("analytics_consent_updated_at", { withTimezone: true }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     purgeAfter: timestamp("purge_after", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

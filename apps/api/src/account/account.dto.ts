@@ -1,6 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
-import { Equals, IsOptional, IsString, Matches, MaxLength, ValidateIf } from "class-validator";
+import {
+  Equals,
+  IsBoolean,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  ValidateIf,
+} from "class-validator";
 
 export class MeResponseDto {
   @ApiProperty({ example: "11111111-2222-3333-4444-555555555555" })
@@ -17,6 +25,12 @@ export class MeResponseDto {
 
   @ApiProperty({ type: String, nullable: true, example: null })
   onboardingCompletedAt: string | null;
+
+  @ApiProperty({ example: false })
+  analyticsConsent: boolean;
+
+  @ApiProperty({ type: String, nullable: true, example: null })
+  analyticsConsentUpdatedAt: string | null;
 
   @ApiProperty({ type: String, nullable: true, example: null })
   deletedAt: string | null;
@@ -53,6 +67,14 @@ export class UpdateMeDto {
     message: "region must be a two letter uppercase ISO country code",
   })
   region?: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: "Whether the user opted in to product analytics",
+  })
+  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
+  @IsBoolean({ message: "analyticsConsent must be a boolean" })
+  analyticsConsent?: boolean;
 }
 
 export class DeleteMeDto {
