@@ -1,9 +1,11 @@
-import { Processor, WorkerHost } from "@nestjs/bullmq";
+import { OnWorkerEvent, Processor, WorkerHost } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { type Job, UnrecoverableError } from "bullmq";
 import { CatalogService } from "../catalog/catalog.service";
 import { TmdbNotFoundError, TmdbUnavailableError } from "../catalog/tmdb/tmdb.types";
 import { TmdbRateLimiterService } from "../catalog/tmdb/tmdb-rate-limiter.service";
+import { AnalyticsService } from "../common/analytics/analytics.service";
+import { reportTerminalWorkerFailure } from "../common/sentry/sentry.bootstrap";
 import { GeminiConfigError, GeminiRecommendationsService } from "./gemini-recommendations.service";
 import {
   MAX_SAVED_RECOMMENDATIONS,
@@ -27,6 +29,7 @@ export class RecommendationRefreshProcessor extends WorkerHost {
     private readonly geminiService: GeminiRecommendationsService,
     private readonly catalogService: CatalogService,
     private readonly rateLimiter: TmdbRateLimiterService,
+    private readonly analytics: AnalyticsService,
   ) {
     super();
   }
@@ -143,6 +146,11 @@ export class RecommendationRefreshProcessor extends WorkerHost {
       this.logger.log(
         `Completed recommendation_refresh ${backgroundJobId} for user ${userId}: ${resolvedPicks.length}/${generatedCount} picks saved`,
       );
+
+      await this.analytics.captureForConsentedUser(userId, "recommendation_refresh_completed", {
+        trigger: job.data.trigger ?? "manual",
+        recommendationCount: resolvedPicks.length,
+      });
     } catch (error) {
       if (error instanceof UnrecoverableError) {
         throw error;
@@ -171,5 +179,12 @@ export class RecommendationRefreshProcessor extends WorkerHost {
       }
       throw error;
     }
+  }
+
+  @OnWorkerEvent("failed")
+  onFailed(job: Job<RecommendationRefreshJobData> | undefined, error: Error): void {
+    reportTerminalWorkerFailure(job, error, {
+      ignoredMessages: [SAFE_JOB_ERRORS.USER_INACTIVE],
+    });
   }
 }

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { meQueryKey, useMeQuery, useSupabaseUser } from "@/components/auth/use-auth-session";
 import { ErrorState } from "@/components/feedback/error-state";
 import { LetterboxdImportCard } from "@/components/imports/letterboxd-import-card";
+import { useCookieConsent } from "@/components/legal/cookie-consent-provider";
 import { SharedLinksCard } from "@/components/shares/shared-links-card";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +31,7 @@ export function AccountSettings() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user, loading: authLoading, signOutLocal } = useSupabaseUser();
+  const { status: consentStatus, saving: consentSaving, setConsent } = useCookieConsent();
   const meQuery = useMeQuery(user?.id, Boolean(user));
 
   const [displayName, setDisplayName] = useState("");
@@ -226,6 +228,52 @@ export function AccountSettings() {
       <LetterboxdImportCard variant="account" />
 
       <SharedLinksCard />
+
+      <section
+        aria-labelledby="privacy-heading"
+        className="rounded-xl border border-border-subtle bg-surface p-6"
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <h2 id="privacy-heading" className="font-display text-xl font-semibold text-ink">
+              Privacy and analytics
+            </h2>
+            <p className="text-sm leading-relaxed text-ink-secondary">
+              Opt in to PostHog EU product analytics so we can measure onboarding, watchlist saves,
+              and vibe search health. We never send your email, vibe prompts, or CSV contents.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={consentStatus === "accepted"}
+            aria-labelledby="privacy-heading"
+            disabled={consentSaving}
+            onClick={async () => {
+              const nextAccepted = consentStatus !== "accepted";
+              const ok = await setConsent(nextAccepted, { fromAccount: true });
+              if (ok) {
+                toast.success(
+                  nextAccepted ? "Product analytics enabled." : "Product analytics disabled.",
+                );
+              }
+            }}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 ${
+              consentStatus === "accepted"
+                ? "border-accent bg-accent"
+                : "border-border-strong bg-elevated"
+            }`}
+          >
+            <span className="sr-only">Toggle product analytics</span>
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-surface shadow transition-transform ${
+                consentStatus === "accepted" ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+      </section>
 
       <section
         aria-labelledby="danger-heading"

@@ -1,4 +1,8 @@
 import "reflect-metadata";
+import { initBackendSentry } from "./common/sentry/sentry.bootstrap";
+
+initBackendSentry("worker");
+
 import { NestFactory } from "@nestjs/core";
 import { Logger } from "nestjs-pino";
 import { WorkerModule } from "./worker.module";

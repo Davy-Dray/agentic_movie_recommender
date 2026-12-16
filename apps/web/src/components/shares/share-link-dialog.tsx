@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { captureEvent } from "@/lib/analytics";
 import { getAuthedApiClient } from "@/lib/api";
 
 export type ShareLink = components["schemas"]["ShareLinkDto"];
@@ -114,6 +115,9 @@ export function ShareLinkDialog({
       return data;
     },
     onSuccess: () => {
+      captureEvent("share_link_created", {
+        type: targetType === "vibe_search" ? "vibe" : "watchlist",
+      });
       void queryClient.invalidateQueries({ queryKey: sharesQueryKey(user?.id) });
       toast.success("Public share link ready.");
     },

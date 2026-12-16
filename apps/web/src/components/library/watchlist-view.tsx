@@ -70,7 +70,7 @@ export function WatchlistView() {
   const { user, loading: authLoading } = useSupabaseUser();
   const [activeTab, setActiveTab] = useState<LibraryStatus>("watchlist");
   const [sort, setSort] = useState<LibrarySort>("recent");
-  const { updateMovieStatus, isMoviePending } = useMovieLibraryMutation(user?.id);
+  const { updateMovieStatus, isMoviePending } = useMovieLibraryMutation(user?.id, "watchlist");
 
   const listQuery = useInfiniteQuery<LibraryMoviesPage>({
     queryKey: libraryQueryKey(user?.id, activeTab, sort),

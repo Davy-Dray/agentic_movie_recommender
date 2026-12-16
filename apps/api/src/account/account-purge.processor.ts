@@ -1,10 +1,11 @@
 import { type DbConnection, schema, sql } from "@movie-app/db";
-import { InjectQueue, Processor, WorkerHost } from "@nestjs/bullmq";
+import { InjectQueue, OnWorkerEvent, Processor, WorkerHost } from "@nestjs/bullmq";
 import { Inject, Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import type { Job, Queue } from "bullmq";
 import type Redis from "ioredis";
 import { PURGED_USER_KEY_PREFIX, PURGED_USER_TTL_SECONDS } from "../auth/auth.types";
 import { AuditLoggerService } from "../common/audit/audit-logger.service";
+import { reportTerminalWorkerFailure } from "../common/sentry/sentry.bootstrap";
 import { DB_CONNECTION } from "../infrastructure/database/database.module";
 import { REDIS_CACHE_CLIENT } from "../infrastructure/redis/redis.module";
 import { SupabaseAdminService } from "../infrastructure/supabase/supabase-admin.service";
@@ -155,5 +156,10 @@ export class AccountPurgeProcessor extends WorkerHost implements OnModuleInit {
         userAgent: null,
       });
     }
+  }
+
+  @OnWorkerEvent("failed")
+  onFailed(job: Job | undefined, error: Error): void {
+    reportTerminalWorkerFailure(job, error);
   }
 }

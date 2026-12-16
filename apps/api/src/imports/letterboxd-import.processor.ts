@@ -1,9 +1,11 @@
-import { Processor, WorkerHost } from "@nestjs/bullmq";
+import { OnWorkerEvent, Processor, WorkerHost } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { type Job, UnrecoverableError } from "bullmq";
 import { CatalogService } from "../catalog/catalog.service";
 import { TmdbNotFoundError, TmdbUnavailableError } from "../catalog/tmdb/tmdb.types";
 import { TmdbRateLimiterService } from "../catalog/tmdb/tmdb-rate-limiter.service";
+import { AnalyticsService } from "../common/analytics/analytics.service";
+import { reportTerminalWorkerFailure } from "../common/sentry/sentry.bootstrap";
 import { RecommendationsService } from "../recommendations/recommendations.service";
 import {
   IMPORT_LOCK_DURATION_MS,
@@ -28,6 +30,7 @@ export class LetterboxdImportProcessor extends WorkerHost {
     private readonly catalogService: CatalogService,
     private readonly rateLimiter: TmdbRateLimiterService,
     private readonly recommendationsService: RecommendationsService,
+    private readonly analytics: AnalyticsService,
   ) {
     super();
   }
@@ -130,21 +133,38 @@ export class LetterboxdImportProcessor extends WorkerHost {
       }
 
       // Commit completed import + onboarding_completed_at BEFORE triggering feed refresh
-      await this.repo.completeImportJob(backgroundJobId, userId, totalRows, {
-        type: "letterboxd_import",
-        matchedCount,
-        unmatchedCount,
-        skippedCount,
-      });
+      const { onboardingCompletedNow } = await this.repo.completeImportJob(
+        backgroundJobId,
+        userId,
+        totalRows,
+        {
+          type: "letterboxd_import",
+          matchedCount,
+          unmatchedCount,
+          skippedCount,
+        },
+      );
 
       this.logger.log(
         `Completed letterboxd_import ${backgroundJobId} for user ${userId}: ${matchedCount} matched, ${unmatchedCount} unmatched, ${skippedCount} skipped`,
       );
 
+      await this.analytics.captureForConsentedUser(userId, "letterboxd_import_completed", {
+        matchedCount,
+        unmatchedCount,
+        skippedCount,
+      });
+
+      if (onboardingCompletedNow) {
+        await this.analytics.captureForConsentedUser(userId, "onboarding_completed", {
+          source: "letterboxd",
+        });
+      }
+
       // Best-effort automatic recommendation refresh when >= 5 films matched
       if (matchedCount >= MIN_MATCHED_FOR_AUTO_ONBOARDING) {
         try {
-          await this.recommendationsService.triggerRefresh(userId);
+          await this.recommendationsService.triggerRefresh(userId, "import");
         } catch (refreshError) {
           this.logger.warn(
             `Post-import recommendation refresh skipped for user ${userId}: ${refreshError instanceof Error ? refreshError.message : String(refreshError)}`,
@@ -180,5 +200,19 @@ export class LetterboxdImportProcessor extends WorkerHost {
       }
       throw error;
     }
+  }
+
+  @OnWorkerEvent("failed")
+  onFailed(job: Job<LetterboxdImportJobData> | undefined, error: Error): void {
+    reportTerminalWorkerFailure(job, error, {
+      ignoredErrorNames: [LetterboxdCsvValidationError.name],
+      ignoredMessages: [
+        SAFE_IMPORT_ERRORS.USER_INACTIVE,
+        SAFE_IMPORT_ERRORS.MISSING_HEADERS,
+        SAFE_IMPORT_ERRORS.INVALID_CSV_SYNTAX,
+        SAFE_IMPORT_ERRORS.NO_RATED_ROWS,
+        SAFE_IMPORT_ERRORS.TOO_MANY_ROWS,
+      ],
+    });
   }
 }

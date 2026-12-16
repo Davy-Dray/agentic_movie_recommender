@@ -1,4 +1,8 @@
 import "reflect-metadata";
+import { captureApiServerError, initBackendSentry } from "./common/sentry/sentry.bootstrap";
+
+initBackendSentry("api");
+
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Logger } from "nestjs-pino";
@@ -17,7 +21,7 @@ async function bootstrap(): Promise<void> {
     credentials: true,
   });
 
-  configureApp(app);
+  configureApp(app, { onServerError: captureApiServerError });
   app.enableShutdownHooks();
 
   const port = Number(process.env.PORT ?? 3001);

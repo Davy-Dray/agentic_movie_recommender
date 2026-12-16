@@ -5,6 +5,7 @@ import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { MovieLibraryStatus } from "@/components/movie/movie-card";
+import { type AnalyticsSurface, captureEvent } from "@/lib/analytics";
 import { getAuthedApiClient } from "@/lib/api";
 
 export type LibraryStatus = components["schemas"]["LibraryMovieItemDto"]["status"];
@@ -67,9 +68,13 @@ export interface UpdateMovieStatusParams {
   previousStatus: MovieLibraryStatus | null;
   nextStatus: MovieLibraryStatus | null;
   showUndoToast?: boolean;
+  isUndo?: boolean;
 }
 
-export function useMovieLibraryMutation(userId: string | undefined) {
+export function useMovieLibraryMutation(
+  userId: string | undefined,
+  surface: AnalyticsSurface = "feed",
+) {
   const queryClient = useQueryClient();
   const pendingRef = useRef<Set<string>>(new Set());
   const [pendingMovieIds, setPendingMovieIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -194,6 +199,7 @@ export function useMovieLibraryMutation(userId: string | undefined) {
       previousStatus,
       nextStatus,
       showUndoToast = false,
+      isUndo = false,
     }: UpdateMovieStatusParams): Promise<void> => {
       if (!userId || pendingRef.current.has(movieId)) {
         return;
@@ -224,6 +230,13 @@ export function useMovieLibraryMutation(userId: string | undefined) {
         // Release per movie lock before showing Undo so Undo is immediately clickable
         setMoviePending(movieId, false);
 
+        if (!isUndo) {
+          captureEvent("movie_library_updated", {
+            action: nextStatus ?? "removed",
+            surface,
+          });
+        }
+
         void queryClient.invalidateQueries({ queryKey: ["recommendations", userId] });
         void queryClient.invalidateQueries({ queryKey: [LIBRARY_QUERY_ROOT, userId] });
         void queryClient.invalidateQueries({ queryKey: libraryMovieQueryKey(userId, movieId) });
@@ -241,6 +254,7 @@ export function useMovieLibraryMutation(userId: string | undefined) {
                   previousStatus: nextStatus,
                   nextStatus: previousStatus,
                   showUndoToast: false,
+                  isUndo: true,
                 });
               },
             },
@@ -278,7 +292,7 @@ export function useMovieLibraryMutation(userId: string | undefined) {
         toast.error(err instanceof Error ? err.message : "Could not update movie status");
       }
     },
-    [patchCachesOptimistically, queryClient, setMoviePending, userId],
+    [patchCachesOptimistically, queryClient, setMoviePending, surface, userId],
   );
 
   return {

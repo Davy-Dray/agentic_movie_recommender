@@ -18,6 +18,7 @@ import { ShareLinkDialog } from "@/components/shares/share-link-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { captureEvent } from "@/lib/analytics";
 import { getAuthedApiClient } from "@/lib/api";
 
 type VibeHistoryResponse = components["schemas"]["VibeHistoryResponseDto"];
@@ -67,7 +68,7 @@ export interface VibeSearchViewProps {
 export function VibeSearchView({ initialPrompt = "" }: VibeSearchViewProps) {
   const queryClient = useQueryClient();
   const { user, loading: authLoading } = useSupabaseUser();
-  const { updateMovieStatus, isMoviePending } = useMovieLibraryMutation(user?.id);
+  const { updateMovieStatus, isMoviePending } = useMovieLibraryMutation(user?.id, "vibe");
 
   const [prompt, setPrompt] = useState(initialPrompt);
   const [excludeSeen, setExcludeSeen] = useState(true);
@@ -107,7 +108,7 @@ export function VibeSearchView({ initialPrompt = "" }: VibeSearchViewProps) {
   const searchMutation = useMutation<
     VibeSearchDetail,
     ApiError,
-    { prompt: string; excludeSeen: boolean }
+    { prompt: string; excludeSeen: boolean; usedStarterChip: boolean }
   >({
     mutationFn: async (vars) => {
       const client = getAuthedApiClient();
@@ -119,7 +120,12 @@ export function VibeSearchView({ initialPrompt = "" }: VibeSearchViewProps) {
       }
       return data;
     },
-    onSuccess: (data) => {
+    onSuccess: (data, vars) => {
+      captureEvent("vibe_search_submitted", {
+        usedStarterChip: vars.usedStarterChip,
+        excludeSeen: vars.excludeSeen,
+        resultCount: data.items.length,
+      });
       setActiveSearchId(data.id);
       queryClient.setQueryData<VibeSearchDetail>([VIBE_QUERY_ROOT, user?.id, data.id], data);
       void queryClient.invalidateQueries({ queryKey: ["vibe-history", user?.id] });
@@ -149,29 +155,29 @@ export function VibeSearchView({ initialPrompt = "" }: VibeSearchViewProps) {
     return () => clearInterval(timer);
   }, [searchMutation.isPending]);
 
-  const runSearch = (rawPrompt: string, nextExcludeSeen: boolean) => {
+  const runSearch = (rawPrompt: string, nextExcludeSeen: boolean, usedStarterChip = false) => {
     const trimmed = rawPrompt.trim();
     if (trimmed.length < MIN_PROMPT_LENGTH) {
       toast.error(`Describe your vibe in at least ${MIN_PROMPT_LENGTH} characters.`);
       return;
     }
-    searchMutation.mutate({ prompt: trimmed, excludeSeen: nextExcludeSeen });
+    searchMutation.mutate({ prompt: trimmed, excludeSeen: nextExcludeSeen, usedStarterChip });
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    runSearch(prompt, excludeSeen);
+    runSearch(prompt, excludeSeen, false);
   };
 
   const handleStarterChip = (chip: string) => {
     setPrompt(chip);
-    runSearch(chip, excludeSeen);
+    runSearch(chip, excludeSeen, true);
   };
 
   const handleShowWatchedToo = () => {
     const targetPrompt = activeSearch?.prompt ?? prompt;
     setExcludeSeen(false);
-    runSearch(targetPrompt, false);
+    runSearch(targetPrompt, false, false);
   };
 
   if (authLoading) {

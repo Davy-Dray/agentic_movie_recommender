@@ -166,7 +166,7 @@ export function MovieDetailView({ movie }: MovieDetailViewProps) {
   const router = useRouter();
   const { user, loading: authLoading } = useSupabaseUser();
   const meQuery = useMeQuery(user?.id, Boolean(user));
-  const { updateMovieStatus, isMoviePending } = useMovieLibraryMutation(user?.id);
+  const { updateMovieStatus, isMoviePending } = useMovieLibraryMutation(user?.id, "detail");
 
   const [backdropError, setBackdropError] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState<string>(movie.region);

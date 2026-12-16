@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/vibes"],
+        allow: ["/", "/vibes", "/privacy", "/terms", "/cookies"],
         disallow: [
           "/account",
           "/watchlist",

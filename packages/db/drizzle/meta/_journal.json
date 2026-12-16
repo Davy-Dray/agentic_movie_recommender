@@ -15,6 +15,13 @@
       "when": 1796980085014,
       "tag": "0001_initial_data_model",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797429564079,
+      "tag": "0002_add_user_analytics_consent",
+      "breakpoints": true
     }
   ]
 }

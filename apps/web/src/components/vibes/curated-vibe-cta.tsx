@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSupabaseUser } from "@/components/auth/use-auth-session";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { captureEvent } from "@/lib/analytics";
 
 export interface CuratedVibeCtaProps {
   slug: string;
@@ -26,7 +27,11 @@ export function CuratedVibeCta({ slug, prompt }: CuratedVibeCtaProps) {
     return (
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <Button asChild size="lg" className="min-h-11">
-          <Link href={`/vibe?prompt=${encodeURIComponent(prompt)}`} prefetch={false}>
+          <Link
+            href={`/vibe?prompt=${encodeURIComponent(prompt)}`}
+            prefetch={false}
+            onClick={() => captureEvent("curated_vibe_cta_clicked", { slug })}
+          >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             Try this vibe in Vibe search
           </Link>
@@ -40,7 +45,11 @@ export function CuratedVibeCta({ slug, prompt }: CuratedVibeCtaProps) {
   return (
     <div className="flex flex-wrap items-center gap-3 pt-1">
       <Button asChild size="lg" className="min-h-11">
-        <Link href={`/sign-up?next=${nextParam}`} prefetch={false}>
+        <Link
+          href={`/sign-up?next=${nextParam}`}
+          prefetch={false}
+          onClick={() => captureEvent("curated_vibe_cta_clicked", { slug })}
+        >
           <UserPlus className="h-4 w-4" aria-hidden="true" />
           Create free account
         </Link>

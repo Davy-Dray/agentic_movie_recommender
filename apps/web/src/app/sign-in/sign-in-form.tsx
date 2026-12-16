@@ -6,6 +6,7 @@ import { type FormEvent, useState } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { captureEvent, setOAuthAnalyticsIntent } from "@/lib/analytics";
 import { getSafeRedirectPath } from "@/lib/auth/safe-redirect";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -49,6 +50,7 @@ export function SignInForm({ nextParam, authError }: SignInFormProps) {
         return;
       }
 
+      captureEvent("auth_signed_in", { method: "email" });
       router.push(safeNext);
       router.refresh();
     } catch {
@@ -65,6 +67,7 @@ export function SignInForm({ nextParam, authError }: SignInFormProps) {
       const supabase = createSupabaseBrowserClient();
       const callbackUrl = new URL("/auth/callback", window.location.origin);
       callbackUrl.searchParams.set("next", safeNext);
+      setOAuthAnalyticsIntent("sign_in");
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {

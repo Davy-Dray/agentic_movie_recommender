@@ -275,17 +275,22 @@ export class ImportsRepository {
     userId: string,
     totalRows: number,
     summary: Extract<BackgroundJobResultSummary, { type: "letterboxd_import" }>,
-  ): Promise<void> {
+  ): Promise<{ onboardingCompletedNow: boolean }> {
     const now = new Date();
+    let onboardingCompletedNow = false;
     await this.dbConn.db.transaction(async (tx) => {
       if (summary.matchedCount >= MIN_MATCHED_FOR_AUTO_ONBOARDING) {
-        await tx
+        const updatedUsers = await tx
           .update(schema.users)
           .set({
-            onboardingCompletedAt: sql`COALESCE(${schema.users.onboardingCompletedAt}, ${now.toISOString()}::timestamptz)`,
+            onboardingCompletedAt: now,
             updatedAt: now,
           })
-          .where(eq(schema.users.id, userId));
+          .where(
+            sql`${schema.users.id} = ${userId} AND ${schema.users.onboardingCompletedAt} IS NULL`,
+          )
+          .returning({ id: schema.users.id });
+        onboardingCompletedNow = updatedUsers.length > 0;
       }
 
       await tx
@@ -300,6 +305,7 @@ export class ImportsRepository {
         })
         .where(eq(schema.backgroundJobs.id, jobId));
     });
+    return { onboardingCompletedNow };
   }
 
   async markJobFailed(jobId: string, errorMessage: string): Promise<void> {

@@ -1,6 +1,7 @@
-import { InjectQueue, Processor, WorkerHost } from "@nestjs/bullmq";
+import { InjectQueue, OnWorkerEvent, Processor, WorkerHost } from "@nestjs/bullmq";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import { type Job, type Queue, UnrecoverableError } from "bullmq";
+import { reportTerminalWorkerFailure } from "../common/sentry/sentry.bootstrap";
 import {
   CATALOG_SYNC_QUEUE,
   DEFAULT_REGION,
@@ -160,5 +161,12 @@ export class CatalogSyncProcessor extends WorkerHost implements OnModuleInit {
     }
 
     throw error;
+  }
+
+  @OnWorkerEvent("failed")
+  onFailed(job: Job | undefined, error: Error): void {
+    reportTerminalWorkerFailure(job, error, {
+      ignoredErrorNames: [TmdbNotFoundError.name],
+    });
   }
 }

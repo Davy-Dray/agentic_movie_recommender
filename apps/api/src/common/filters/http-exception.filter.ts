@@ -8,8 +8,12 @@ import {
 import type { Request, Response } from "express";
 import type { ErrorResponseDto } from "../dto/error-response.dto";
 
+export type ServerErrorReporter = (exception: unknown, request: Request) => void;
+
 @Catch()
 export class GlobalHttpExceptionFilter implements ExceptionFilter {
+  constructor(private readonly onServerError?: ServerErrorReporter) {}
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
@@ -42,6 +46,10 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
           message = record.message;
         }
       }
+    }
+
+    if (statusCode >= HttpStatus.INTERNAL_SERVER_ERROR && this.onServerError) {
+      this.onServerError(exception, request);
     }
 
     const payload: ErrorResponseDto = {

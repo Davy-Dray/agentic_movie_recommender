@@ -44,7 +44,7 @@ export class AccountController {
 
   @Patch()
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  @ApiOperation({ summary: "Update display name and streaming region" })
+  @ApiOperation({ summary: "Update display name, streaming region, and analytics consent" })
   @ApiOkResponse({ type: MeResponseDto })
   @ApiBadRequestResponse({ type: ErrorResponseDto })
   @ApiForbiddenResponse({ type: ErrorResponseDto })

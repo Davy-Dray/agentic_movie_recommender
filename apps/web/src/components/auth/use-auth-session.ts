@@ -18,6 +18,8 @@ export interface MeProfile {
   displayName: string | null;
   region: string;
   onboardingCompletedAt: string | null;
+  analyticsConsent: boolean;
+  analyticsConsentUpdatedAt: string | null;
   deletedAt: string | null;
   purgeAfter: string | null;
   createdAt: string;
